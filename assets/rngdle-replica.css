@@ -1,0 +1,537 @@
+/* === Theme Variables === */
+:root {
+  --bg: #faf9f7;
+  --panel: #ffffff;
+  --panel-2: #f4f4f5;
+  --ink: #18181b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --accent: #2563eb;
+
+  /* Rarity colors */
+  --trash: #a87931;
+  --common: #6b7280;
+  --uncommon: #059669;
+  --rare: #2563eb;
+  --epic: #7c3aed;
+  --anomaly: #ea580c;
+  --mythic: #db2777;
+
+  --shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+  --shadow-lg: 0 24px 56px rgba(24, 24, 27, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --trash-text: #5C3310;
+  --uncommon-text: #065F46;
+  --rare-text: #1E40AF;
+  --epic-text: #6B21A8;
+  --anomaly-text: #9A3412;
+  --mythic-text: #991B1B;
+
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #09090b;
+    --panel: #18181b;
+    --panel-2: #27272a;
+    --ink: #fafafa;
+    --muted: #a1a1aa;
+    --line: #3f3f46;
+    --accent: #60a5fa;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 28px 66px rgba(0, 0, 0, 0.45);
+
+    --trash-text: #e5c080;
+    --uncommon-text: #6ee7b7;
+    --rare-text: #93c5fd;
+    --epic-text: #c4b5fd;
+    --anomaly-text: #fdba74;
+    --mythic-text: #fda4af;
+  }
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf9f7; --panel: #ffffff; --panel-2: #f4f4f5;
+  --ink: #18181b; --muted: #71717a; --line: #e4e4e7;
+  --accent: #2563eb;
+  --shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+  --shadow-lg: 0 24px 56px rgba(24, 24, 27, 0.14);
+  --trash-text: #5C3310; --uncommon-text: #065F46; --rare-text: #1E40AF;
+  --epic-text: #6B21A8; --anomaly-text: #9A3412; --mythic-text: #991B1B;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b; --panel: #18181b; --panel-2: #27272a;
+  --ink: #fafafa; --muted: #a1a1aa; --line: #3f3f46;
+  --accent: #60a5fa;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 28px 66px rgba(0, 0, 0, 0.45);
+  --trash-text: #e5c080; --uncommon-text: #6ee7b7; --rare-text: #93c5fd;
+  --epic-text: #c4b5fd; --anomaly-text: #fdba74; --mythic-text: #fda4af;
+}
+
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === Typography === */
+h1 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+h2 { margin: 0; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+/* === Nav === */
+.site-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-nav .brand {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.site-nav .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav .nav-links a {
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: background 140ms ease, color 140ms ease;
+}
+.site-nav .nav-links a:hover { background: var(--panel-2); color: var(--ink); }
+.site-nav .nav-links a.active { color: var(--ink); background: var(--panel-2); }
+
+.theme-toggle {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 1rem;
+  margin-left: 8px;
+}
+
+/* === Rarity text colors === */
+.trash { color: var(--trash-text); }
+.common { color: var(--common); }
+.uncommon { color: var(--uncommon-text); }
+.rare { color: var(--rare-text); }
+.epic { color: var(--epic-text); }
+.anomaly { color: var(--anomaly-text); }
+.mythic { color: var(--mythic-text); }
+
+/* === Number Artifact === */
+.artifact-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px 20px;
+}
+
+.number-artifact {
+  display: flex;
+  gap: 6px;
+  padding: 32px 28px;
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition: border-color 0.5s ease, background 0.5s ease, box-shadow 0.5s ease;
+}
+
+.number-artifact.showing {
+  min-width: auto;
+}
+
+.digit-slot {
+  width: 58px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font: 800 2.8rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow: hidden;
+  position: relative;
+}
+
+.digit-slot .digit-inner {
+  transition: transform 0.08s linear;
+}
+
+.digit-slot.placeholder .digit-inner {
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+/* Rarity-themed artifact glows */
+.number-artifact.rarity-common { border-color: var(--common); }
+.number-artifact.rarity-uncommon {
+  border-color: var(--uncommon);
+  box-shadow: 0 0 12px rgba(5, 150, 105, 0.15), var(--shadow);
+}
+.number-artifact.rarity-rare {
+  border-color: var(--rare);
+  box-shadow: 0 0 14px rgba(37, 99, 235, 0.2), var(--shadow);
+}
+.number-artifact.rarity-epic {
+  border-color: var(--epic);
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.2), var(--shadow);
+}
+.number-artifact.rarity-anomaly {
+  border-color: var(--anomaly);
+  box-shadow: 0 0 18px rgba(234, 88, 12, 0.22), var(--shadow);
+}
+.number-artifact.rarity-mythic {
+  border-color: var(--mythic);
+  box-shadow: 0 0 22px rgba(219, 39, 119, 0.25), 0 0 44px rgba(219, 39, 119, 0.1), var(--shadow);
+}
+
+/* === ROLL Button === */
+.roll-button-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0 32px;
+}
+
+.roll-button {
+  padding: 16px 52px;
+  border: none;
+  border-radius: 999px;
+  background: #18181b;
+  color: #fff;
+  font: 800 1.15rem Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.roll-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+.roll-button:active:not(:disabled) { transform: translateY(0); }
+.roll-button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* === Rarity Pill === */
+.rarity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* === Badge Cards === */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.badge-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.3s ease;
+}
+
+.badge-card.family-shadowed {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+}
+
+.badge-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.badge-card-emoji { font-size: 1.2rem; }
+
+.badge-card-desc {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.badge-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font: 700 0.75rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Badge rarity borders */
+.badge-card.rarity-uncommon { border-color: color-mix(in srgb, var(--uncommon) 40%, var(--line)); }
+.badge-card.rarity-rare { border-color: color-mix(in srgb, var(--rare) 40%, var(--line)); }
+.badge-card.rarity-epic { border-color: color-mix(in srgb, var(--epic) 40%, var(--line)); }
+.badge-card.rarity-anomaly { border-color: color-mix(in srgb, var(--anomaly) 50%, var(--line)); }
+.badge-card.rarity-mythic { border-color: color-mix(in srgb, var(--mythic) 50%, var(--line)); }
+
+/* === Result Area === */
+.result-area {
+  width: min(760px, calc(100% - 32px));
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.result-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px 0;
+  flex-wrap: wrap;
+}
+
+.ep-display {
+  font: 800 2.4rem/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.percentile-text {
+  font-weight: 700;
+}
+
+/* === Section === */
+.section {
+  margin-bottom: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.rarity-layer-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+
+/* === Share === */
+.share-section {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.share-button {
+  padding: 10px 28px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.share-button:hover { background: var(--panel-2); }
+
+.share-status {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-height: 22px;
+  margin-top: 6px;
+}
+
+/* === Local Best === */
+.local-best-card {
+  width: min(400px, calc(100% - 32px));
+  margin: 0 auto 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 16px;
+  text-align: center;
+}
+
+.local-best-card .lb-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.local-best-card .lb-number {
+  font: 800 1.8rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.local-best-card .lb-ep {
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-top: 4px;
+}
+
+.local-best-card .lb-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* === Error === */
+.error-banner {
+  border: 1px solid var(--mythic);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--mythic) 10%, var(--panel));
+  color: var(--mythic-text);
+  text-align: center;
+  font-weight: 600;
+  margin: 16px auto;
+  width: min(600px, calc(100% - 32px));
+}
+
+/* === Leaderboard === */
+.leaderboard-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lb-tab {
+  padding: 10px 18px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+.lb-tab:hover { color: var(--ink); }
+.lb-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.lb-rank { font: 800 1.3rem/1 ui-monospace; color: var(--muted); }
+.lb-number { font: 800 1.1rem/1 ui-monospace; }
+.lb-ep { font-weight: 700; }
+.lb-time { font-size: 0.78rem; color: var(--muted); }
+
+.lb-expanded {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-top: -4px;
+  margin-bottom: 8px;
+  background: var(--panel-2);
+}
+
+.clear-data-btn {
+  padding: 8px 18px;
+  border: 1px solid var(--mythic);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mythic-text);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+/* === About === */
+.about-content {
+  width: min(700px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+}
+
+.about-content section {
+  margin-bottom: 28px;
+}
+
+.about-content p {
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.about-content a {
+  color: var(--accent);
+}
+
+/* === Responsive === */
+@media (max-width: 600px) {
+  .digit-slot { width: 42px; height: 60px; font-size: 2rem; }
+  .number-artifact { padding: 20px 14px; gap: 4px; }
+  .badge-grid { grid-template-columns: 1fr; }
+  .result-header { flex-direction: column; gap: 8px; }
+  .ep-display { font-size: 1.8rem; }
+  .site-nav { flex-wrap: wrap; gap: 8px; }
+  .lb-row { grid-template-columns: 36px 1fr auto; }
+  .lb-time { display: none; }
+}
