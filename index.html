@@ -142,7 +142,7 @@
 
       // Generate the number BEFORE animation starts
       const number = RNGdle.rollRandomNumber();
-      const digits = String(number).split('').map(Number);
+      const digits = String(number).padStart(6, '0').split('').map(Number);
 
       const tl = gsap.timeline({
         onComplete: () => onAnimationComplete(number)
@@ -314,20 +314,43 @@
     function createBadgeCard(badge) {
       const card = document.createElement('article');
       card.className = `badge-card rarity-${badge.rarity}${badge.isScoring ? '' : ' family-shadowed'}`;
-      card.innerHTML = `
-        <div class="badge-card-head">
-          <div class="badge-card-title">
-            <span class="badge-card-emoji">${badge.emoji}</span>
-            <span>${badge.label}</span>
-          </div>
-          <span class="rarity-pill ${badge.rarity}">${RNGdle.RARITY_LABELS[badge.rarity]}</span>
-        </div>
-        <div class="badge-card-desc">${badge.description}</div>
-        <div class="badge-card-meta">
-          <span>${badge.score.toLocaleString()} EP</span>
-          <span>${badge.isScoring ? 'scoring' : 'family shadowed'}</span>
-        </div>
-      `;
+
+      const head = document.createElement('div');
+      head.className = 'badge-card-head';
+
+      const title = document.createElement('div');
+      title.className = 'badge-card-title';
+      const emoji = document.createElement('span');
+      emoji.className = 'badge-card-emoji';
+      emoji.textContent = badge.emoji;
+      const label = document.createElement('span');
+      label.textContent = badge.label;
+      title.appendChild(emoji);
+      title.appendChild(label);
+
+      const pill = document.createElement('span');
+      pill.className = `rarity-pill ${badge.rarity}`;
+      pill.textContent = RNGdle.RARITY_LABELS[badge.rarity];
+
+      head.appendChild(title);
+      head.appendChild(pill);
+
+      const desc = document.createElement('div');
+      desc.className = 'badge-card-desc';
+      desc.textContent = badge.description;
+
+      const meta = document.createElement('div');
+      meta.className = 'badge-card-meta';
+      const epSpan = document.createElement('span');
+      epSpan.textContent = `${badge.score.toLocaleString()} EP`;
+      const scoringSpan = document.createElement('span');
+      scoringSpan.textContent = badge.isScoring ? 'scoring' : 'family shadowed';
+      meta.appendChild(epSpan);
+      meta.appendChild(scoringSpan);
+
+      card.appendChild(head);
+      card.appendChild(desc);
+      card.appendChild(meta);
       return card;
     }
 
@@ -349,16 +372,33 @@
       const best = RNGdle.getAllTimeBest();
       if (best) {
         card.style.display = 'block';
+        content.textContent = '';
+
+        const numDiv = document.createElement('div');
+        numDiv.className = `lb-number ${best.cardRarity}`;
+        numDiv.textContent = best.number.toLocaleString();
+        content.appendChild(numDiv);
+
+        const epDiv = document.createElement('div');
+        epDiv.className = 'lb-ep';
+        epDiv.appendChild(document.createTextNode(`${best.totalScore.toLocaleString()} EP · `));
+        const raritySpan = document.createElement('span');
+        raritySpan.className = best.cardRarity;
+        raritySpan.textContent = RNGdle.titleCase(best.cardRarity);
+        epDiv.appendChild(raritySpan);
+        content.appendChild(epDiv);
+
         const topBadges = best.badges
           .filter((b) => b.isScoring)
           .slice(0, 3)
           .map((b) => `${b.emoji} ${b.label}`)
           .join(' · ');
-        content.innerHTML = `
-          <div class="lb-number ${best.cardRarity}">${best.number.toLocaleString()}</div>
-          <div class="lb-ep">${best.totalScore.toLocaleString()} EP · <span class="${best.cardRarity}">${RNGdle.titleCase(best.cardRarity)}</span></div>
-          ${topBadges ? `<div style="font-size:0.82rem;color:var(--muted);margin-top:6px">${topBadges}</div>` : ''}
-        `;
+        if (topBadges) {
+          const badgesDiv = document.createElement('div');
+          badgesDiv.style.cssText = 'font-size:0.82rem;color:var(--muted);margin-top:6px';
+          badgesDiv.textContent = topBadges;
+          content.appendChild(badgesDiv);
+        }
       } else {
         card.style.display = 'none';
       }

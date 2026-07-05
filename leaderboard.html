@@ -87,49 +87,76 @@
       }
       empty.style.display = 'none';
 
-      content.innerHTML = top.map((r, i) => {
-        const topBadges = (r.badges || [])
-          .filter((b) => b.isScoring)
-          .slice(0, 3)
-          .map((b) => `${b.emoji} ${b.label}`)
-          .join(' · ');
-        const time = new Date(r.createdAt).toLocaleString();
+      content.textContent = '';
+      top.forEach((r, i) => {
         const isExpanded = expandedId === r.id;
 
-        let html = `
-          <div class="lb-row" data-id="${r.id}">
-            <div class="lb-rank">#${i + 1}</div>
-            <div class="lb-number ${r.cardRarity || 'common'}">${r.number.toLocaleString()}</div>
-            <div class="lb-ep">${r.totalScore.toLocaleString()} EP</div>
-            <div style="font-size:0.82rem;" class="${r.cardRarity || 'common'}">${RNGdle.titleCase(r.cardRarity || 'common')}</div>
-            <div class="lb-time">${time}</div>
-          </div>
-        `;
+        const row = document.createElement('div');
+        row.className = 'lb-row';
+        row.dataset.id = r.id;
 
-        if (isExpanded) {
-          html += `<div class="lb-expanded"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">`;
-          (r.badges || []).forEach((b) => {
-            html += `
-              <div style="display:flex;align-items:center;gap:6px;font-size:0.85rem;${b.isScoring ? '' : 'opacity:0.4;'}">
-                <span>${b.emoji}</span>
-                <span style="font-weight:600;">${b.label}</span>
-                <span style="color:var(--muted);margin-left:auto;">${(b.score || 0).toLocaleString()} EP</span>
-              </div>
-            `;
-          });
-          html += `</div></div>`;
-        }
+        const rank = document.createElement('div');
+        rank.className = 'lb-rank';
+        rank.textContent = `#${i + 1}`;
 
-        return html;
-      }).join('');
+        const num = document.createElement('div');
+        num.className = `lb-number ${r.cardRarity || 'common'}`;
+        num.textContent = r.number.toLocaleString();
 
-      // Click handlers
-      content.querySelectorAll('.lb-row').forEach((row) => {
+        const ep = document.createElement('div');
+        ep.className = 'lb-ep';
+        ep.textContent = `${r.totalScore.toLocaleString()} EP`;
+
+        const rarity = document.createElement('div');
+        rarity.style.cssText = 'font-size:0.82rem;';
+        rarity.className = r.cardRarity || 'common';
+        rarity.textContent = RNGdle.titleCase(r.cardRarity || 'common');
+
+        const time = document.createElement('div');
+        time.className = 'lb-time';
+        time.textContent = new Date(r.createdAt).toLocaleString();
+
+        row.appendChild(rank);
+        row.appendChild(num);
+        row.appendChild(ep);
+        row.appendChild(rarity);
+        row.appendChild(time);
+
         row.addEventListener('click', () => {
-          const id = row.dataset.id;
-          expandedId = expandedId === id ? null : id;
+          expandedId = expandedId === r.id ? null : r.id;
           renderLeaderboard();
         });
+
+        content.appendChild(row);
+
+        if (isExpanded) {
+          const expanded = document.createElement('div');
+          expanded.className = 'lb-expanded';
+          const grid = document.createElement('div');
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;';
+
+          (r.badges || []).forEach((b) => {
+            const item = document.createElement('div');
+            item.style.cssText = `display:flex;align-items:center;gap:6px;font-size:0.85rem;${b.isScoring ? '' : 'opacity:0.4;'}`;
+
+            const emojiSpan = document.createElement('span');
+            emojiSpan.textContent = b.emoji;
+            const labelSpan = document.createElement('span');
+            labelSpan.style.cssText = 'font-weight:600;';
+            labelSpan.textContent = b.label;
+            const scoreSpan = document.createElement('span');
+            scoreSpan.style.cssText = 'color:var(--muted);margin-left:auto;';
+            scoreSpan.textContent = `${(b.score || 0).toLocaleString()} EP`;
+
+            item.appendChild(emojiSpan);
+            item.appendChild(labelSpan);
+            item.appendChild(scoreSpan);
+            grid.appendChild(item);
+          });
+
+          expanded.appendChild(grid);
+          content.appendChild(expanded);
+        }
       });
     }
 
