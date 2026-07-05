@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaderboard — RNGdle</title>
+  <link rel="stylesheet" href="assets/rngdle-replica.css">
+</head>
+<body>
+  <nav class="site-nav">
+    <a href="index.html" class="brand">RNGdle</a>
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="leaderboard.html" class="active">Leaderboard</a>
+      <a href="stats.html">Stats</a>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+    </div>
+  </nav>
+
+  <main style="width:min(860px, calc(100% - 32px)); margin:0 auto; padding:28px 0 40px;">
+    <h1 style="font-size:1.8rem; margin-bottom:20px;">📊 Leaderboard</h1>
+    <p style="color:var(--muted); margin-bottom:20px;">
+      Local Top 10 records stored in your browser. Unlimited rolls, no account needed.
+    </p>
+
+    <div class="leaderboard-tabs">
+      <button class="lb-tab active" data-tab="today">Today</button>
+      <button class="lb-tab" data-tab="month">This Month</button>
+      <button class="lb-tab" data-tab="all">All-Time</button>
+    </div>
+
+    <div id="lbContent"></div>
+    <div id="lbEmpty" style="text-align:center;padding:40px;color:var(--muted);display:none;">
+      No rolls yet. <a href="index.html">Go roll!</a>
+    </div>
+
+    <button id="clearDataBtn" class="clear-data-btn">🗑 Clear Local Data</button>
+    <div id="clearConfirm" style="display:none; margin-top:8px;">
+      <span style="color:var(--muted);font-size:0.85rem;">Are you sure?</span>
+      <button id="clearYes" style="margin-left:8px;padding:4px 14px;border:1px solid var(--mythic);border-radius:4px;background:var(--mythic-text);color:#fff;cursor:pointer;font-weight:700;">Yes, clear all</button>
+      <button id="clearNo" style="margin-left:4px;padding:4px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);cursor:pointer;">Cancel</button>
+    </div>
+  </main>
+
+  <script src="vendor/rngdle-main.js"></script>
+  <script src="assets/rngdle-replica.js"></script>
+  <script>
+  (() => {
+    RNGdle.initTheme();
+    const $ = (id) => document.getElementById(id);
+
+    /* Theme */
+    function updateThemeToggle() {
+      const t = RNGdle.getTheme();
+      $('themeToggle').textContent = t === 'dark' ? '🌙' : t === 'light' ? '☀️' : '🌓';
+    }
+    updateThemeToggle();
+    $('themeToggle').addEventListener('click', () => {
+      const cur = RNGdle.getTheme();
+      RNGdle.setTheme(cur === 'auto' ? 'dark' : cur === 'light' ? 'auto' : 'light');
+      updateThemeToggle();
+    });
+
+    /* Tabs */
+    let activeTab = 'today';
+    document.querySelectorAll('.lb-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lb-tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderLeaderboard();
+      });
+    });
+
+    /* Render */
+    let expandedId = null;
+
+    function renderLeaderboard() {
+      const top = RNGdle.getTopN(activeTab);
+      const content = $('lbContent');
+      const empty = $('lbEmpty');
+
+      if (top.length === 0) {
+        content.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      content.innerHTML = top.map((r, i) => {
+        const topBadges = (r.badges || [])
+          .filter((b) => b.isScoring)
+          .slice(0, 3)
+          .map((b) => `${b.emoji} ${b.label}`)
+          .join(' · ');
+        const time = new Date(r.createdAt).toLocaleString();
+        const isExpanded = expandedId === r.id;
+
+        let html = `
+          <div class="lb-row" data-id="${r.id}">
+            <div class="lb-rank">#${i + 1}</div>
+            <div class="lb-number ${r.cardRarity || 'common'}">${r.number.toLocaleString()}</div>
+            <div class="lb-ep">${r.totalScore.toLocaleString()} EP</div>
+            <div style="font-size:0.82rem;" class="${r.cardRarity || 'common'}">${RNGdle.titleCase(r.cardRarity || 'common')}</div>
+            <div class="lb-time">${time}</div>
+          </div>
+        `;
+
+        if (isExpanded) {
+          html += `<div class="lb-expanded"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;">`;
+          (r.badges || []).forEach((b) => {
+            html += `
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.85rem;${b.isScoring ? '' : 'opacity:0.4;'}">
+                <span>${b.emoji}</span>
+                <span style="font-weight:600;">${b.label}</span>
+                <span style="color:var(--muted);margin-left:auto;">${(b.score || 0).toLocaleString()} EP</span>
+              </div>
+            `;
+          });
+          html += `</div></div>`;
+        }
+
+        return html;
+      }).join('');
+
+      // Click handlers
+      content.querySelectorAll('.lb-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const id = row.dataset.id;
+          expandedId = expandedId === id ? null : id;
+          renderLeaderboard();
+        });
+      });
+    }
+
+    /* Clear data */
+    $('clearDataBtn').addEventListener('click', () => {
+      $('clearConfirm').style.display = 'block';
+    });
+    $('clearYes').addEventListener('click', () => {
+      RNGdle.clearAllData();
+      $('clearConfirm').style.display = 'none';
+      expandedId = null;
+      renderLeaderboard();
+    });
+    $('clearNo').addEventListener('click', () => {
+      $('clearConfirm').style.display = 'none';
+    });
+
+    renderLeaderboard();
+  })();
+  </script>
+</body>
+</html>
