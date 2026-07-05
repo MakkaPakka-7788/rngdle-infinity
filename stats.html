@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/rngdle-replica.css">
   <title>RNGdle Stats</title>
   <style>
     :root {
@@ -326,21 +327,21 @@
   </style>
 </head>
 <body>
+  <nav class="site-nav">
+    <a href="index.html" class="brand">RNGdle</a>
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="stats.html" class="active">Stats</a>
+      <a href="https://github.com/gnawyymmij/rngdle_calculator" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </nav>
   <main>
     <header>
       <div>
         <h1>RNGdle Stats</h1>
         <p class="subtitle">Full enumeration of every valid roll from 0 to 999,999 using the official rules. All charts are generated from the local <code>enumeration_stats.json</code>; no network access is required.</p>
       </div>
-      <nav class="nav">
-        <a href="index.html">Calculator</a>
-        <a href="official_formula.md">Formula</a>
-        <a href="https://github.com/gnawyymmij/rngdle_calculator" target="_blank" rel="noreferrer">GitHub Repository</a>
-        <div class="visit-counter">
-          <span>Total Visits</span>
-          <strong id="visitCount" class="visit-count">Loading...</strong>
-        </div>
-      </nav>
     </header>
 
     <section class="panel span-12">
@@ -493,22 +494,6 @@
     renderTable("rareBadges", stats.rarestBadges);
     renderTable("commonScoringBadges", stats.mostCommonScoringBadges);
     renderTable("rareScoringBadges", stats.rarestScoringBadges);
-
-    async function updateVisitCounter() {
-      const el = $("visitCount");
-      if (!el) return;
-      try {
-        const response = await fetch("https://countapi.mileshilliard.com/api/v1/hit/rngdle_calculator_total_visits", { cache: "no-store" });
-        if (!response.ok) throw new Error(`Counter request failed: ${response.status}`);
-        const data = await response.json();
-        const value = Number(data.value);
-        el.textContent = Number.isFinite(value) ? value.toLocaleString() : String(data.value ?? "Unavailable");
-      } catch (error) {
-        el.textContent = "Unavailable";
-      }
-    }
-
-    updateVisitCounter();
   </script>
 </body>
 </html>
