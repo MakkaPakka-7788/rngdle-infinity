@@ -7,19 +7,27 @@
   <link rel="stylesheet" href="assets/rngdle-replica.css">
   <style>
     /* Page-specific overrides */
-    .digit-slot.rolling .digit-inner {
-      animation: slotSpin 0.08s steps(1) infinite;
+    .digit-slot {
+      transition: border-color 0.3s ease, background 0.3s ease;
     }
-    @keyframes slotSpin {
-      0% { transform: translateY(0); }
-      25% { transform: translateY(-20px); }
-      50% { transform: translateY(0); }
-      75% { transform: translateY(20px); }
-      100% { transform: translateY(0); }
+    .digit-slot.rolling {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
+    }
+    .digit-slot.rolling .digit-inner {
+      animation: slotWiggle 0.18s ease-in-out infinite;
+    }
+    @keyframes slotWiggle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .digit-slot.settled {
+      border-color: var(--uncommon);
     }
     .digit-slot.settled .digit-inner {
       color: var(--ink);
       transition: color 0.3s ease;
+      animation: none;
     }
   </style>
 </head>
@@ -133,19 +141,49 @@
       });
     }
 
+    // Track active digit-jitter intervals so we can clear them
+    let activeJitterIntervals = [];
+
+    function clearAllJitter() {
+      activeJitterIntervals.forEach((iv) => clearInterval(iv));
+      activeJitterIntervals = [];
+    }
+
+    function startSlotJitter(slot) {
+      slot.classList.remove('placeholder');
+      slot.classList.add('rolling');
+      const inner = slot.querySelector('.digit-inner');
+      const iv = setInterval(() => {
+        inner.textContent = Math.floor(Math.random() * 10);
+      }, 100);
+      activeJitterIntervals.push(iv);
+    }
+
+    function settleSlot(slot, digit) {
+      // Find and clear this slot's jitter interval
+      const inner = slot.querySelector('.digit-inner');
+      slot.classList.remove('rolling');
+      slot.classList.add('settled');
+      inner.textContent = digit;
+    }
+
     function runAnimation() {
       if (isAnimating) return;
       if (!api) { showError(RNGdle.getApiLoadError()); return; }
       isAnimating = true;
       $('rollButton').disabled = true;
       resetUI();
+      clearAllJitter();
 
       // Generate the number BEFORE animation starts
       const number = RNGdle.rollRandomNumber();
       const digits = String(number).padStart(6, '0').split('').map(Number);
 
       const tl = gsap.timeline({
-        onComplete: () => onAnimationComplete(number)
+        onComplete: () => {
+          clearAllJitter();
+          onAnimationComplete(number);
+        }
       });
 
       /* Phase 1: charging (~0.6s) */
@@ -164,29 +202,26 @@
         duration: 0.3
       }, '-=0.3');
 
-      // Start slot jittering
-      slots.forEach((slot) => {
-        slot.classList.remove('placeholder');
-        slot.classList.add('rolling');
-      });
-
-      /* Phase 2: reveal-digits (~1s per slot, L→R) */
-      const DIGIT_DURATION = 0.9;
-      const DIGIT_STAGGER = 0.15;
+      /* Phase 2: reveal-digits — sequential, one slot at a time, ~1s each */
+      const SLOT_DURATION = 0.95;
+      let slotTime = 0.5; // start after charging settles
 
       for (let i = 0; i < digits.length; i++) {
-        const settleTime = (i + 1) * DIGIT_DURATION + i * DIGIT_STAGGER;
-
+        // Start jittering this slot
         tl.call(() => {
-          // Stop rolling on this slot
-          slots[i].classList.remove('rolling');
-          slots[i].classList.add('settled');
-          slots[i].querySelector('.digit-inner').textContent = digits[i];
-        }, null, settleTime);
+          startSlotJitter(slots[i]);
+        }, null, slotTime);
+
+        // Settle this slot with its digit
+        tl.call(() => {
+          settleSlot(slots[i], digits[i]);
+        }, null, slotTime + SLOT_DURATION);
+
+        slotTime += SLOT_DURATION + 0.1; // small gap before next slot
       }
 
       // Total digit reveal time
-      const digitTotal = digits.length * DIGIT_DURATION + (digits.length - 1) * DIGIT_STAGGER;
+      const digitTotal = slotTime;
 
       /* Phase 3: reveal-rarity (~0.8s) — triggered after digits settle */
       const rarityStart = digitTotal + 0.3;
@@ -240,10 +275,12 @@
         const container = $('badgeBreakdown');
         container.innerHTML = '';
 
-        const scoringBadges = currentResult.badges.filter((b) => b.isScoring);
         let cumulativeDelay = 0;
 
-        grouped.forEach((group, gi) => {
+        // Build a flat list of { badge, card } for EP tracking
+        const allCards = [];
+
+        grouped.forEach((group) => {
           // Layer label
           const label = document.createElement('div');
           label.className = `rarity-layer-label ${group.rarity}`;
@@ -254,38 +291,60 @@
           grid.className = 'badge-grid';
           container.appendChild(grid);
 
-          group.badges.forEach((badge, bi) => {
+          group.badges.forEach((badge) => {
             const card = createBadgeCard(badge);
             card.style.opacity = '0';
             card.style.transform = 'scale(0)';
             grid.appendChild(card);
+            allCards.push({ badge, card });
+          });
 
-            // Animate this badge in after a delay
-            const badgeDelay = cumulativeDelay + bi * 0.95;
+          cumulativeDelay += group.badges.length * 1.0 + 0.3;
+        });
+
+        // Track running EP subtotal
+        let epSubtotal = 0;
+
+        // Schedule each badge reveal
+        let runningDelay = 0;
+        let layerIdx = 0;
+        let badgeInLayer = 0;
+
+        grouped.forEach((group) => {
+          badgeInLayer = 0;
+          group.badges.forEach((badge) => {
+            const card = allCards.find((c) => c.badge === badge)?.card;
+            if (!card) return;
+            // Capture current badgeInLayer value for this closure
+            const currentBadgeIdx = badgeInLayer;
+            const currentLayerIdx = layerIdx;
+            const isLastInLayer = currentBadgeIdx === group.badges.length - 1;
+
             tl.call(() => {
+              // Calculate opacity — ensure non-shadowed is always 1
+              const targetOpacity = badge.isScoring ? 1 : 0.45;
               gsap.to(card, {
-                opacity: badge.isScoring ? 1 : 0.45,
+                opacity: targetOpacity,
                 scale: 1,
                 duration: 0.5,
-                ease: 'back.out(1.5)'
+                ease: 'back.out(1.5)',
+                onComplete: () => {
+                  // Lock final opacity to prevent CSS override issues
+                  card.style.opacity = targetOpacity;
+                  card.style.transform = 'scale(1)';
+                }
               });
+
+              // Scroll to card so it's always visible
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
               // EP count-up for scoring badges
               if (badge.isScoring) {
-                // Calculate current subtotal (sum of all scoring badges revealed so far)
-                const epEl = $('epDisplay');
-                const revealedScoring = [];
-                // Walk through all previous groups + current group up to this badge
-                for (let g = 0; g <= gi; g++) {
-                  const gBadges = g === gi ? group.badges : grouped[g].badges;
-                  const limit = g === gi ? bi : gBadges.length;
-                  for (let b = 0; b < (g === gi ? bi + 1 : gBadges.length); b++) {
-                    if (gBadges[b].isScoring) revealedScoring.push(gBadges[b]);
-                  }
-                }
-                const newSubtotal = revealedScoring.reduce((s, b) => s + b.score, 0);
-                const prevSubtotal = newSubtotal - badge.score;
+                const prevSubtotal = epSubtotal;
+                epSubtotal += badge.score;
+                const newSubtotal = epSubtotal;
 
+                const epEl = $('epDisplay');
                 gsap.to({ val: prevSubtotal }, {
                   val: newSubtotal,
                   duration: 0.7,
@@ -295,14 +354,19 @@
                   }
                 });
               }
-            }, null, rarityStart2 + badgeDelay);
+            }, null, rarityStart2 + runningDelay);
+
+            runningDelay += 1.0;
+            badgeInLayer++;
           });
 
-          cumulativeDelay += group.badges.length * 1.0 + 0.3; // badges + layer gap
+          // Small gap between layers
+          runningDelay += 0.3;
+          layerIdx++;
         });
 
         // Show share after all badges
-        const totalBadgeTime = cumulativeDelay;
+        const totalBadgeTime = runningDelay;
         tl.call(() => {
           $('shareSection').style.display = 'flex';
           gsap.from($('shareSection'), { opacity: 0, y: 10, duration: 0.4 });
