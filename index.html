@@ -48,7 +48,7 @@
 
   <!-- Local Best -->
   <div id="localBestCard" class="local-best-card" style="display:none">
-    <span class="lb-label">🏆 Local Best</span>
+    <span class="lb-label">🏆 Today's Best</span>
     <div id="localBestContent"></div>
   </div>
 
@@ -357,7 +357,7 @@
       await animateDigits(digits);
       await delay(300);
 
-      // Phase 3: reveal rarity
+      // Phase 3: compute result — but keep the suspense, don't reveal rarity yet
       currentResult = RNGdle.computeRollResult(number);
       if (!currentResult) {
         isAnimating = false;
@@ -365,37 +365,47 @@
         return;
       }
 
-      $('numberArtifact').className = `number-artifact rarity-${currentResult.cardRarity}`;
+      // Show result area with placeholder values (suspense)
       $('resultArea').style.display = 'block';
+      $('epDisplay').textContent = '...';
+      $('rarityPill').textContent = '???';
+      $('rarityPill').className = 'rarity-pill';
 
-      // EP count-up
+      gsap.to($('numberArtifact'), { boxShadow: '', duration: 0.5 });
+      await delay(500);
+
+      // Phase 4: reveal badges layered by rarity (EP counts up as badges appear)
+      const grouped = RNGdle.groupBadgesByRarity(currentResult.badges);
+      await animateBadges(grouped);
+
+      // Phase 5: THE BIG REVEAL — rarity and percentile after all badges
+      $('numberArtifact').className = `number-artifact rarity-${currentResult.cardRarity}`;
+
+      // EP final count-up
       gsap.to({ val: 0 }, {
         val: currentResult.totalScore,
-        duration: 0.6,
+        duration: 0.8,
         ease: 'power2.out',
         onUpdate: function() {
           $('epDisplay').textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
         }
       });
 
-      // Rarity pill
+      // Rarity pill — dramatic entrance
       const pill = $('rarityPill');
       pill.textContent = RNGdle.RARITY_LABELS[currentResult.cardRarity]?.toUpperCase() || 'COMMON';
       pill.className = `rarity-pill ${currentResult.cardRarity}`;
-      gsap.from(pill, { scale: 0, duration: 0.4, ease: 'back.out(2)' });
+      gsap.from(pill, { scale: 0, duration: 0.5, ease: 'back.out(2)' });
 
+      // Percentile
       if (typeof currentResult.percentile === 'number') {
         $('percentileText').textContent = `Top ${Math.max(1, Math.ceil(100 - currentResult.percentile))}%`;
       }
+      gsap.from($('percentileText'), { opacity: 0, y: 8, duration: 0.4 });
 
-      gsap.to($('numberArtifact'), { boxShadow: '', duration: 0.5 });
-      await delay(1000);
+      await delay(800);
 
-      // Phase 4: reveal badges layered by rarity
-      const grouped = RNGdle.groupBadgesByRarity(currentResult.badges);
-      await animateBadges(grouped);
-
-      // Phase 5: complete — show share
+      // Phase 6: complete — show share
       $('shareSection').style.display = 'flex';
       gsap.from($('shareSection'), { opacity: 0, y: 10, duration: 0.4 });
 
@@ -417,7 +427,7 @@
     function renderLocalBest() {
       const card = $('localBestCard');
       const content = $('localBestContent');
-      const best = RNGdle.getAllTimeBest();
+      const best = RNGdle.getTopN('today', 1)[0] || null;
       if (best) {
         card.style.display = 'block';
         content.textContent = '';
