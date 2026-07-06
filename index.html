@@ -216,12 +216,6 @@
       return card;
     }
 
-    function styleCard(card, badge) {
-      // Set rarity border and family-shadowed dimming
-      card.className = `badge-card rarity-${badge.rarity}${badge.isScoring ? '' : ' family-shadowed'}`;
-      card.style.opacity = badge.isScoring ? '1' : '0.45';
-    }
-
     async function animateBadges(grouped) {
       const container = $('badgeBreakdown');
       container.innerHTML = '';
@@ -252,9 +246,11 @@
         // Create all badge cards for this layer (hidden)
         const cards = group.badges.map((badge) => {
           const card = createBadgeCard(badge);
-          styleCard(card, badge);
+          // Start hidden — no class-based opacity involved
           card.style.opacity = '0';
           card.style.transform = 'scale(0)';
+          // Set rarity class only (family-shadowed dimming applied after reveal)
+          card.className = `badge-card rarity-${badge.rarity}`;
           // Prepend within grid — latest badge at top of grid
           grid.insertBefore(card, grid.firstChild);
           return { card, badge };
@@ -262,29 +258,47 @@
 
         // Reveal badges one by one (~1s each)
         for (const { card, badge } of cards) {
-          // Animate in
-          const targetOpacity = badge.isScoring ? 1 : 0.45;
-          gsap.to(card, {
-            opacity: targetOpacity,
-            scale: 1,
-            duration: 0.5,
-            ease: 'back.out(1.5)'
+          const isScoring = badge.isScoring !== false;
+          const targetOpacity = isScoring ? 1 : 0.45;
+
+          // Apply final styling CLASS before the reveal animation starts
+          card.className = `badge-card rarity-${badge.rarity}${isScoring ? '' : ' family-shadowed'}`;
+
+          // Animate in — GSAP sets inline opacity/transform during tween
+          // Use onComplete to lock final state permanently
+          await new Promise((resolve) => {
+            gsap.to(card, {
+              opacity: targetOpacity,
+              scale: 1,
+              duration: 0.5,
+              ease: 'back.out(1.5)',
+              overwrite: 'auto',
+              onComplete: () => {
+                // Lock final values as inline styles to prevent any CSS override
+                card.style.opacity = String(targetOpacity);
+                card.style.transform = 'scale(1)';
+                resolve();
+              }
+            });
           });
 
           // Scroll so the card is visible
           card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
           // EP count-up for scoring badges
-          if (badge.isScoring) {
+          if (isScoring) {
             const prevSubtotal = epSubtotal;
             epSubtotal += badge.score;
-            gsap.to({ val: prevSubtotal }, {
-              val: epSubtotal,
-              duration: 0.7,
-              ease: 'power2.out',
-              onUpdate: function() {
-                epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
-              }
+            await new Promise((resolve) => {
+              gsap.to({ val: prevSubtotal }, {
+                val: epSubtotal,
+                duration: 0.7,
+                ease: 'power2.out',
+                onUpdate: function() {
+                  epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
+                },
+                onComplete: () => resolve()
+              });
             });
           }
 
