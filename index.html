@@ -123,261 +123,59 @@
       updateThemeToggle();
     });
 
-    /* ---------- Animation ---------- */
-    function resetUI() {
-      $('resultArea').style.display = 'none';
-      $('shareSection').style.display = 'none';
-      $('badgeBreakdown').innerHTML = '';
-      $('shareStatus').textContent = '';
-      $('numberArtifact').className = 'number-artifact';
-      $('rarityPill').className = 'rarity-pill';
-      $('rarityPill').textContent = '';
-      $('percentileText').textContent = '';
-      $('epDisplay').textContent = '0 EP';
-
-      slots.forEach((slot) => {
-        slot.className = 'digit-slot placeholder';
-        slot.querySelector('.digit-inner').textContent = '?';
-      });
+    /* ---------- Helpers ---------- */
+    function delay(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
-    // Track active digit-jitter intervals so we can clear them
-    let activeJitterIntervals = [];
+    /* ---------- Digit Animation ---------- */
+    // Per-slot interval tracking — keyed by slot index
+    const slotIntervals = {};
 
-    function clearAllJitter() {
-      activeJitterIntervals.forEach((iv) => clearInterval(iv));
-      activeJitterIntervals = [];
+    function stopSlotJitter(idx) {
+      if (slotIntervals[idx]) {
+        clearInterval(slotIntervals[idx]);
+        delete slotIntervals[idx];
+      }
     }
 
-    function startSlotJitter(slot) {
+    function stopAllJitter() {
+      Object.keys(slotIntervals).forEach((k) => stopSlotJitter(Number(k)));
+    }
+
+    function startSlotJitter(idx) {
+      stopSlotJitter(idx);
+      const slot = slots[idx];
       slot.classList.remove('placeholder');
       slot.classList.add('rolling');
       const inner = slot.querySelector('.digit-inner');
-      const iv = setInterval(() => {
+      slotIntervals[idx] = setInterval(() => {
         inner.textContent = Math.floor(Math.random() * 10);
       }, 100);
-      activeJitterIntervals.push(iv);
     }
 
-    function settleSlot(slot, digit) {
-      // Find and clear this slot's jitter interval
-      const inner = slot.querySelector('.digit-inner');
+    function settleSlot(idx, digit) {
+      stopSlotJitter(idx);
+      const slot = slots[idx];
       slot.classList.remove('rolling');
       slot.classList.add('settled');
-      inner.textContent = digit;
+      slot.querySelector('.digit-inner').textContent = digit;
     }
 
-    function runAnimation() {
-      if (isAnimating) return;
-      if (!api) { showError(RNGdle.getApiLoadError()); return; }
-      isAnimating = true;
-      $('rollButton').disabled = true;
-      resetUI();
-      clearAllJitter();
-
-      // Generate the number BEFORE animation starts
-      const number = RNGdle.rollRandomNumber();
-      const digits = String(number).padStart(6, '0').split('').map(Number);
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          clearAllJitter();
-          onAnimationComplete(number);
-        }
-      });
-
-      /* Phase 1: charging (~0.6s) */
-      tl.to($('rollButton'), {
-        scale: 0.92,
-        duration: 0.15,
-        ease: 'power2.in'
-      })
-      .to($('rollButton'), {
-        scale: 1,
-        duration: 0.35,
-        ease: 'elastic.out(1, 0.4)'
-      }, '+=0.05')
-      .to($('numberArtifact'), {
-        boxShadow: '0 0 20px rgba(37, 99, 235, 0.3), 0 14px 36px rgba(24, 24, 27, 0.08)',
-        duration: 0.3
-      }, '-=0.3');
-
-      /* Phase 2: reveal-digits — sequential, one slot at a time, ~1s each */
-      const SLOT_DURATION = 0.95;
-      let slotTime = 0.5; // start after charging settles
-
+    async function animateDigits(digits) {
+      // Each slot: start jitter, wait ~1s, settle, then next
       for (let i = 0; i < digits.length; i++) {
-        // Start jittering this slot
-        tl.call(() => {
-          startSlotJitter(slots[i]);
-        }, null, slotTime);
-
-        // Settle this slot with its digit
-        tl.call(() => {
-          settleSlot(slots[i], digits[i]);
-        }, null, slotTime + SLOT_DURATION);
-
-        slotTime += SLOT_DURATION + 0.1; // small gap before next slot
+        startSlotJitter(i);
+        await delay(950);
+        settleSlot(i, digits[i]);
+        await delay(100); // small pause before next slot
       }
-
-      // Total digit reveal time
-      const digitTotal = slotTime;
-
-      /* Phase 3: reveal-rarity (~0.8s) — triggered after digits settle */
-      const rarityStart = digitTotal + 0.3;
-
-      tl.call(() => {
-        // Compute full result
-        currentResult = RNGdle.computeRollResult(number);
-        if (!currentResult) return;
-
-        // Update artifact rarity class
-        $('numberArtifact').className = `number-artifact rarity-${currentResult.cardRarity}`;
-
-        // Show result area
-        $('resultArea').style.display = 'block';
-
-        // EP display — initial count-up to total
-        const epEl = $('epDisplay');
-        gsap.to({ val: 0 }, {
-          val: currentResult.totalScore,
-          duration: 0.6,
-          ease: 'power2.out',
-          onUpdate: function() {
-            epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
-          }
-        });
-
-        // Rarity pill
-        const pill = $('rarityPill');
-        pill.textContent = RNGdle.RARITY_LABELS[currentResult.cardRarity]?.toUpperCase() || 'COMMON';
-        pill.className = `rarity-pill ${currentResult.cardRarity}`;
-        gsap.from(pill, { scale: 0, duration: 0.4, ease: 'back.out(2)' });
-
-        // Percentile
-        if (typeof currentResult.percentile === 'number') {
-          $('percentileText').textContent = `Top ${Math.max(1, Math.ceil(100 - currentResult.percentile))}%`;
-        }
-
-        // Remove the charging glow
-        gsap.to($('numberArtifact'), {
-          boxShadow: '',
-          duration: 0.5
-        });
-      }, null, rarityStart);
-
-      /* Phase 4: reveal-badges (layered by rarity, ~1s per badge) */
-      const rarityStart2 = rarityStart + 1.0;
-
-      tl.call(() => {
-        if (!currentResult) return;
-        const grouped = RNGdle.groupBadgesByRarity(currentResult.badges);
-        const container = $('badgeBreakdown');
-        container.innerHTML = '';
-
-        let cumulativeDelay = 0;
-
-        // Build a flat list of { badge, card } for EP tracking
-        const allCards = [];
-
-        grouped.forEach((group) => {
-          // Layer label
-          const label = document.createElement('div');
-          label.className = `rarity-layer-label ${group.rarity}`;
-          label.textContent = RNGdle.RARITY_LABELS[group.rarity];
-          container.appendChild(label);
-
-          const grid = document.createElement('div');
-          grid.className = 'badge-grid';
-          container.appendChild(grid);
-
-          group.badges.forEach((badge) => {
-            const card = createBadgeCard(badge);
-            card.style.opacity = '0';
-            card.style.transform = 'scale(0)';
-            grid.appendChild(card);
-            allCards.push({ badge, card });
-          });
-
-          cumulativeDelay += group.badges.length * 1.0 + 0.3;
-        });
-
-        // Track running EP subtotal
-        let epSubtotal = 0;
-
-        // Schedule each badge reveal
-        let runningDelay = 0;
-        let layerIdx = 0;
-        let badgeInLayer = 0;
-
-        grouped.forEach((group) => {
-          badgeInLayer = 0;
-          group.badges.forEach((badge) => {
-            const card = allCards.find((c) => c.badge === badge)?.card;
-            if (!card) return;
-            // Capture current badgeInLayer value for this closure
-            const currentBadgeIdx = badgeInLayer;
-            const currentLayerIdx = layerIdx;
-            const isLastInLayer = currentBadgeIdx === group.badges.length - 1;
-
-            tl.call(() => {
-              // Calculate opacity — ensure non-shadowed is always 1
-              const targetOpacity = badge.isScoring ? 1 : 0.45;
-              gsap.to(card, {
-                opacity: targetOpacity,
-                scale: 1,
-                duration: 0.5,
-                ease: 'back.out(1.5)',
-                onComplete: () => {
-                  // Lock final opacity to prevent CSS override issues
-                  card.style.opacity = targetOpacity;
-                  card.style.transform = 'scale(1)';
-                }
-              });
-
-              // Scroll to card so it's always visible
-              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-              // EP count-up for scoring badges
-              if (badge.isScoring) {
-                const prevSubtotal = epSubtotal;
-                epSubtotal += badge.score;
-                const newSubtotal = epSubtotal;
-
-                const epEl = $('epDisplay');
-                gsap.to({ val: prevSubtotal }, {
-                  val: newSubtotal,
-                  duration: 0.7,
-                  ease: 'power2.out',
-                  onUpdate: function() {
-                    epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
-                  }
-                });
-              }
-            }, null, rarityStart2 + runningDelay);
-
-            runningDelay += 1.0;
-            badgeInLayer++;
-          });
-
-          // Small gap between layers
-          runningDelay += 0.3;
-          layerIdx++;
-        });
-
-        // Show share after all badges
-        const totalBadgeTime = runningDelay;
-        tl.call(() => {
-          $('shareSection').style.display = 'flex';
-          gsap.from($('shareSection'), { opacity: 0, y: 10, duration: 0.4 });
-        }, null, rarityStart2 + totalBadgeTime);
-
-      }, null, rarityStart2);
     }
 
+    /* ---------- Badge Creation ---------- */
     function createBadgeCard(badge) {
       const card = document.createElement('article');
-      card.className = `badge-card rarity-${badge.rarity}${badge.isScoring ? '' : ' family-shadowed'}`;
+      card.className = 'badge-card';
 
       const head = document.createElement('div');
       head.className = 'badge-card-head';
@@ -387,10 +185,10 @@
       const emoji = document.createElement('span');
       emoji.className = 'badge-card-emoji';
       emoji.textContent = badge.emoji;
-      const label = document.createElement('span');
-      label.textContent = badge.label;
+      const labelEl = document.createElement('span');
+      labelEl.textContent = badge.label;
       title.appendChild(emoji);
-      title.appendChild(label);
+      title.appendChild(labelEl);
 
       const pill = document.createElement('span');
       pill.className = `rarity-pill ${badge.rarity}`;
@@ -416,6 +214,178 @@
       card.appendChild(desc);
       card.appendChild(meta);
       return card;
+    }
+
+    function styleCard(card, badge) {
+      // Set rarity border and family-shadowed dimming
+      card.className = `badge-card rarity-${badge.rarity}${badge.isScoring ? '' : ' family-shadowed'}`;
+      card.style.opacity = badge.isScoring ? '1' : '0.45';
+    }
+
+    async function animateBadges(grouped) {
+      const container = $('badgeBreakdown');
+      container.innerHTML = '';
+
+      let epSubtotal = 0;
+      const epEl = $('epDisplay');
+
+      // Iterate rarity layers in order: common → uncommon → ... → mythic
+      for (const group of grouped) {
+        // Create layer label
+        const label = document.createElement('div');
+        label.className = `rarity-layer-label ${group.rarity}`;
+        label.textContent = RNGdle.RARITY_LABELS[group.rarity];
+
+        // Create grid for this layer
+        const grid = document.createElement('div');
+        grid.className = 'badge-grid';
+
+        // Prepend layer ABOVE previous content — newer layers at top
+        if (container.firstChild) {
+          container.insertBefore(grid, container.firstChild);
+          container.insertBefore(label, grid);
+        } else {
+          container.appendChild(label);
+          container.appendChild(grid);
+        }
+
+        // Create all badge cards for this layer (hidden)
+        const cards = group.badges.map((badge) => {
+          const card = createBadgeCard(badge);
+          styleCard(card, badge);
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0)';
+          // Prepend within grid — latest badge at top of grid
+          grid.insertBefore(card, grid.firstChild);
+          return { card, badge };
+        });
+
+        // Reveal badges one by one (~1s each)
+        for (const { card, badge } of cards) {
+          // Animate in
+          const targetOpacity = badge.isScoring ? 1 : 0.45;
+          gsap.to(card, {
+            opacity: targetOpacity,
+            scale: 1,
+            duration: 0.5,
+            ease: 'back.out(1.5)'
+          });
+
+          // Scroll so the card is visible
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          // EP count-up for scoring badges
+          if (badge.isScoring) {
+            const prevSubtotal = epSubtotal;
+            epSubtotal += badge.score;
+            gsap.to({ val: prevSubtotal }, {
+              val: epSubtotal,
+              duration: 0.7,
+              ease: 'power2.out',
+              onUpdate: function() {
+                epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
+              }
+            });
+          }
+
+          await delay(1000);
+        }
+
+        // Brief pause between layers
+        await delay(300);
+      }
+    }
+
+    /* ---------- Reset ---------- */
+    function resetUI() {
+      stopAllJitter();
+      $('resultArea').style.display = 'none';
+      $('shareSection').style.display = 'none';
+      $('badgeBreakdown').innerHTML = '';
+      $('shareStatus').textContent = '';
+      $('numberArtifact').className = 'number-artifact';
+      $('rarityPill').className = 'rarity-pill';
+      $('rarityPill').textContent = '';
+      $('percentileText').textContent = '';
+      $('epDisplay').textContent = '0 EP';
+
+      slots.forEach((slot) => {
+        slot.className = 'digit-slot placeholder';
+        slot.querySelector('.digit-inner').textContent = '?';
+      });
+    }
+
+    /* ---------- Main Animation ---------- */
+    async function runAnimation() {
+      if (isAnimating) return;
+      if (!api) { showError(RNGdle.getApiLoadError()); return; }
+      isAnimating = true;
+      $('rollButton').disabled = true;
+      resetUI();
+
+      const number = RNGdle.rollRandomNumber();
+      const digits = String(number).padStart(6, '0').split('').map(Number);
+
+      // Phase 1: charging (~0.6s)
+      gsap.to($('rollButton'), {
+        scale: 0.92, duration: 0.15, ease: 'power2.in'
+      });
+      gsap.to($('rollButton'), {
+        scale: 1, duration: 0.35, ease: 'elastic.out(1, 0.4)', delay: 0.2
+      });
+      gsap.to($('numberArtifact'), {
+        boxShadow: '0 0 20px rgba(37, 99, 235, 0.3), 0 14px 36px rgba(24, 24, 27, 0.08)',
+        duration: 0.3, delay: 0.1
+      });
+      await delay(600);
+
+      // Phase 2: reveal digits sequentially (~1s each)
+      await animateDigits(digits);
+      await delay(300);
+
+      // Phase 3: reveal rarity
+      currentResult = RNGdle.computeRollResult(number);
+      if (!currentResult) {
+        isAnimating = false;
+        $('rollButton').disabled = false;
+        return;
+      }
+
+      $('numberArtifact').className = `number-artifact rarity-${currentResult.cardRarity}`;
+      $('resultArea').style.display = 'block';
+
+      // EP count-up
+      gsap.to({ val: 0 }, {
+        val: currentResult.totalScore,
+        duration: 0.6,
+        ease: 'power2.out',
+        onUpdate: function() {
+          $('epDisplay').textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
+        }
+      });
+
+      // Rarity pill
+      const pill = $('rarityPill');
+      pill.textContent = RNGdle.RARITY_LABELS[currentResult.cardRarity]?.toUpperCase() || 'COMMON';
+      pill.className = `rarity-pill ${currentResult.cardRarity}`;
+      gsap.from(pill, { scale: 0, duration: 0.4, ease: 'back.out(2)' });
+
+      if (typeof currentResult.percentile === 'number') {
+        $('percentileText').textContent = `Top ${Math.max(1, Math.ceil(100 - currentResult.percentile))}%`;
+      }
+
+      gsap.to($('numberArtifact'), { boxShadow: '', duration: 0.5 });
+      await delay(1000);
+
+      // Phase 4: reveal badges layered by rarity
+      const grouped = RNGdle.groupBadgesByRarity(currentResult.badges);
+      await animateBadges(grouped);
+
+      // Phase 5: complete — show share
+      $('shareSection').style.display = 'flex';
+      gsap.from($('shareSection'), { opacity: 0, y: 10, duration: 0.4 });
+
+      onAnimationComplete(number);
     }
 
     function onAnimationComplete(number) {
