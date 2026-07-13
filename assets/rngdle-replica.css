@@ -197,6 +197,7 @@ h3 { margin: 0; font-size: 1rem; font-weight: 700; }
 }
 
 /* Rarity-themed artifact glows */
+.number-artifact.rarity-trash { border-color: var(--trash); }
 .number-artifact.rarity-common { border-color: var(--common); }
 .number-artifact.rarity-uncommon {
   border-color: var(--uncommon);

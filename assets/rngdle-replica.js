@@ -70,7 +70,7 @@ const RNGdle = (() => {
   /* ---------- Helpers ---------- */
   const RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic', 'anomaly', 'mythic'];
   const RARITY_LABELS = {
-    common: 'Common', uncommon: 'Uncommon', rare: 'Rare',
+    trash: 'Trash', common: 'Common', uncommon: 'Uncommon', rare: 'Rare',
     epic: 'Epic', anomaly: 'Anomaly', mythic: 'Mythic'
   };
 

@@ -163,10 +163,10 @@
     }
 
     async function animateDigits(digits) {
-      // Each slot: start jitter, wait ~1s, settle, then next
+      // Each slot: start jitter, wait ~0.3s, settle, then next
       for (let i = 0; i < digits.length; i++) {
         startSlotJitter(i);
-        await delay(950);
+        await delay(300);
         settleSlot(i, digits[i]);
         await delay(100); // small pause before next slot
       }
@@ -256,21 +256,20 @@
           return { card, badge };
         });
 
-        // Reveal badges one by one (~1s each)
+        // Reveal badges one by one (~0.4s each)
         for (const { card, badge } of cards) {
           const isScoring = badge.isScoring !== false;
-          const targetOpacity = isScoring ? 1 : 0.45;
+          const targetOpacity = 1;
 
           // Apply final styling CLASS before the reveal animation starts
           card.className = `badge-card rarity-${badge.rarity}${isScoring ? '' : ' family-shadowed'}`;
 
-          // Animate in — GSAP sets inline opacity/transform during tween
-          // Use onComplete to lock final state permanently
-          await new Promise((resolve) => {
+          // Animate the card and EP count concurrently
+          const cardAnimation = new Promise((resolve) => {
             gsap.to(card, {
               opacity: targetOpacity,
               scale: 1,
-              duration: 0.5,
+              duration: 0.3,
               ease: 'back.out(1.5)',
               overwrite: 'auto',
               onComplete: () => {
@@ -282,17 +281,14 @@
             });
           });
 
-          // Scroll so the card is visible
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-          // EP count-up for scoring badges
+          let epAnimation = Promise.resolve();
           if (isScoring) {
             const prevSubtotal = epSubtotal;
             epSubtotal += badge.score;
-            await new Promise((resolve) => {
+            epAnimation = new Promise((resolve) => {
               gsap.to({ val: prevSubtotal }, {
                 val: epSubtotal,
-                duration: 0.7,
+                duration: 0.3,
                 ease: 'power2.out',
                 onUpdate: function() {
                   epEl.textContent = Math.round(this.targets()[0].val).toLocaleString() + ' EP';
@@ -302,7 +298,11 @@
             });
           }
 
-          await delay(1000);
+          await Promise.all([cardAnimation, epAnimation]);
+
+          // Scroll so the card is visible
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          await delay(100);
         }
 
         // Brief pause between layers
@@ -353,7 +353,7 @@
       });
       await delay(600);
 
-      // Phase 2: reveal digits sequentially (~1s each)
+      // Phase 2: reveal digits sequentially (~0.3s each)
       await animateDigits(digits);
       await delay(300);
 
