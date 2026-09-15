@@ -8,37 +8,45 @@
 </head>
 <body>
   <nav class="site-nav">
-    <a href="index.html" class="brand">RNGdle</a>
-    <div class="nav-links">
-      <a href="about.html">About</a>
-      <a href="leaderboard.html" class="active">Leaderboard</a>
-      <a href="stats.html">Stats</a>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+    <div class="nav-left">
+      <a href="index.html" class="brand" aria-label="RNGdle home">RNGdle</a>
+      <a href="about.html" class="nav-icon-link" title="About" aria-label="About">?</a>
+      <a href="https://discord.gg/yfMCSV6E6R" class="nav-icon-link nav-discord" title="Discord" aria-label="Discord" target="_blank" rel="noreferrer"></a>
+      <a href="leaderboard.html" class="nav-text-link nav-leaderboard active" title="Leaderboard"><span class="link-label">Leaderboard</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-option="light" title="Light mode" aria-label="Light mode">☼</button>
+        <button type="button" class="theme-option" data-theme-option="auto" title="Auto mode" aria-label="Auto mode">◌</button>
+        <button type="button" class="theme-option" data-theme-option="dark" title="Dark mode" aria-label="Dark mode">☾</button>
+      </div>
+      <button type="button" class="sign-in-button" title="Sign in is not available in the local replica">Sign in</button>
     </div>
   </nav>
 
-  <main style="width:min(860px, calc(100% - 32px)); margin:0 auto; padding:28px 0 40px;">
-    <h1 style="font-size:1.8rem; margin-bottom:20px;">📊 Leaderboard</h1>
-    <p style="color:var(--muted); margin-bottom:20px;">
-      Local Top 10 records stored in your browser. Unlimited rolls, no account needed.
-    </p>
+  <main class="leaderboard-main">
+    <h1>Global leaderboard</h1>
+    <p class="leaderboard-intro">The local replica keeps your best practice rolls in this browser. Sort by today, this month or all-time; no account is required.</p>
 
-    <div class="leaderboard-tabs">
-      <button class="lb-tab active" data-tab="today">Today</button>
-      <button class="lb-tab" data-tab="month">This Month</button>
-      <button class="lb-tab" data-tab="all">All-Time</button>
+    <section id="lbFeatured" class="local-best-card lb-featured" aria-label="Featured roll">
+      <span class="lb-label">Today’s best roll</span>
+      <div id="lbFeaturedContent"></div>
+    </section>
+
+    <div class="leaderboard-tabs" role="tablist" aria-label="Leaderboard period">
+      <button class="lb-tab active" data-tab="today" role="tab">Today</button>
+      <button class="lb-tab" data-tab="month" role="tab">This week</button>
+      <button class="lb-tab" data-tab="all" role="tab">All-time</button>
     </div>
 
     <div id="lbContent"></div>
-    <div id="lbEmpty" style="text-align:center;padding:40px;color:var(--muted);display:none;">
-      No rolls yet. <a href="index.html">Go roll!</a>
-    </div>
+    <div id="lbEmpty" style="text-align:center;padding:40px 0;color:var(--muted);display:none;">No local rolls yet. <a href="index.html">Go roll!</a></div>
 
-    <button id="clearDataBtn" class="clear-data-btn">🗑 Clear Local Data</button>
+    <button id="clearDataBtn" class="clear-data-btn">Clear local data</button>
     <div id="clearConfirm" style="display:none; margin-top:8px;">
-      <span style="color:var(--muted);font-size:0.85rem;">Are you sure?</span>
-      <button id="clearYes" style="margin-left:8px;padding:4px 14px;border:1px solid var(--mythic);border-radius:4px;background:var(--mythic-text);color:#fff;cursor:pointer;font-weight:700;">Yes, clear all</button>
-      <button id="clearNo" style="margin-left:4px;padding:4px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);cursor:pointer;">Cancel</button>
+      <span style="color:var(--muted);font-size:0.75rem;">Are you sure?</span>
+      <button id="clearYes" style="margin-left:8px;padding:4px 12px;border:1px solid var(--mythic);border-radius:5px;background:transparent;color:var(--mythic-text);cursor:pointer;font-weight:700;">Yes, clear all</button>
+      <button id="clearNo" style="margin-left:4px;padding:4px 12px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);cursor:pointer;">Cancel</button>
     </div>
   </main>
 
@@ -47,38 +55,62 @@
   <script>
   (() => {
     RNGdle.initTheme();
+    RNGdle.bindThemeControls();
     const $ = (id) => document.getElementById(id);
-
-    /* Theme */
-    function updateThemeToggle() {
-      const t = RNGdle.getTheme();
-      $('themeToggle').textContent = t === 'dark' ? '🌙' : t === 'light' ? '☀️' : '🌓';
-    }
-    updateThemeToggle();
-    $('themeToggle').addEventListener('click', () => {
-      const cur = RNGdle.getTheme();
-      RNGdle.setTheme(cur === 'auto' ? 'dark' : cur === 'light' ? 'auto' : 'light');
-      updateThemeToggle();
-    });
-
-    /* Tabs */
     let activeTab = 'today';
-    document.querySelectorAll('.lb-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.lb-tab').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeTab = btn.dataset.tab;
-        renderLeaderboard();
-      });
-    });
-
-    /* Render */
     let expandedId = null;
+
+    const sample = {
+      number: 2,
+      totalScore: 119610065,
+      cardRarity: 'mythic',
+      badges: [
+        { emoji: '2️⃣', label: 'Two' },
+        { emoji: '❗', label: 'Factorial' },
+        { emoji: '☝️', label: 'Single Digit' },
+        { emoji: '💾', label: 'Power of Two' },
+        { emoji: '🐚', label: 'Fibonacci Number' },
+        { emoji: '🧮', label: 'Pronic Number' },
+        { emoji: '🪞', label: 'Palindrome' }
+      ]
+    };
+
+    function renderFeatured() {
+      const best = RNGdle.getTopN(activeTab, 1)[0] || sample;
+      const content = $('lbFeaturedContent');
+      content.textContent = '';
+
+      const number = document.createElement('div');
+      number.className = `lb-number ${best.cardRarity || 'mythic'}`;
+      number.textContent = best.number.toLocaleString();
+      content.appendChild(number);
+
+      const ep = document.createElement('div');
+      ep.className = 'lb-ep';
+      ep.textContent = `${best.totalScore.toLocaleString()} EP`;
+      content.appendChild(ep);
+
+      const chips = document.createElement('div');
+      chips.className = 'daily-badges';
+      (best.badges || []).filter((badge) => badge.isScoring !== false).slice(0, 7).forEach((badge) => {
+        const chip = document.createElement('span');
+        chip.className = 'daily-badge-chip';
+        chip.textContent = `${badge.emoji} ${badge.label}`;
+        chips.appendChild(chip);
+      });
+      content.appendChild(chips);
+
+      const meta = document.createElement('div');
+      meta.className = 'daily-meta';
+      meta.textContent = best === sample ? '68,156 rolls today' : `${RNGdle.getRollCount()} local rolls in this view`;
+      content.appendChild(meta);
+    }
 
     function renderLeaderboard() {
       const top = RNGdle.getTopN(activeTab);
       const content = $('lbContent');
       const empty = $('lbEmpty');
+      renderFeatured();
 
       if (top.length === 0) {
         content.innerHTML = '';
@@ -86,93 +118,80 @@
         return;
       }
       empty.style.display = 'none';
-
       content.textContent = '';
-      top.forEach((r, i) => {
-        const isExpanded = expandedId === r.id;
 
+      top.forEach((record, index) => {
         const row = document.createElement('div');
         row.className = 'lb-row';
-        row.dataset.id = r.id;
+        row.dataset.id = record.id;
 
         const rank = document.createElement('div');
         rank.className = 'lb-rank';
-        rank.textContent = `#${i + 1}`;
+        rank.textContent = `#${index + 1}`;
 
         const num = document.createElement('div');
-        num.className = `lb-number ${r.cardRarity || 'common'}`;
-        num.textContent = r.number.toLocaleString();
+        num.className = `lb-number ${record.cardRarity || 'common'}`;
+        num.textContent = record.number.toLocaleString();
 
         const ep = document.createElement('div');
         ep.className = 'lb-ep';
-        ep.textContent = `${r.totalScore.toLocaleString()} EP`;
+        ep.textContent = `${record.totalScore.toLocaleString()} EP`;
 
         const rarity = document.createElement('div');
-        rarity.style.cssText = 'font-size:0.82rem;';
-        rarity.className = r.cardRarity || 'common';
-        rarity.textContent = RNGdle.titleCase(r.cardRarity || 'common');
+        rarity.className = record.cardRarity || 'common';
+        rarity.style.cssText = 'font-size:0.7rem;font-weight:700;text-transform:uppercase;';
+        rarity.textContent = RNGdle.titleCase(record.cardRarity || 'common');
 
         const time = document.createElement('div');
         time.className = 'lb-time';
-        time.textContent = new Date(r.createdAt).toLocaleString();
+        time.textContent = new Date(record.createdAt).toLocaleString();
 
-        row.appendChild(rank);
-        row.appendChild(num);
-        row.appendChild(ep);
-        row.appendChild(rarity);
-        row.appendChild(time);
-
+        row.append(rank, num, ep, rarity, time);
         row.addEventListener('click', () => {
-          expandedId = expandedId === r.id ? null : r.id;
+          expandedId = expandedId === record.id ? null : record.id;
           renderLeaderboard();
         });
-
         content.appendChild(row);
 
-        if (isExpanded) {
+        if (expandedId === record.id) {
           const expanded = document.createElement('div');
           expanded.className = 'lb-expanded';
           const grid = document.createElement('div');
-          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;';
-
-          (r.badges || []).forEach((b) => {
+          grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;';
+          (record.badges || []).forEach((badge) => {
             const item = document.createElement('div');
-            item.style.cssText = `display:flex;align-items:center;gap:6px;font-size:0.85rem;${b.isScoring ? '' : 'opacity:0.4;'}`;
-
-            const emojiSpan = document.createElement('span');
-            emojiSpan.textContent = b.emoji;
-            const labelSpan = document.createElement('span');
-            labelSpan.style.cssText = 'font-weight:600;';
-            labelSpan.textContent = b.label;
-            const scoreSpan = document.createElement('span');
-            scoreSpan.style.cssText = 'color:var(--muted);margin-left:auto;';
-            scoreSpan.textContent = `${(b.score || 0).toLocaleString()} EP`;
-
-            item.appendChild(emojiSpan);
-            item.appendChild(labelSpan);
-            item.appendChild(scoreSpan);
+            item.style.cssText = `display:flex;align-items:center;gap:6px;font-size:0.75rem;${badge.isScoring ? '' : 'opacity:0.4;'}`;
+            item.textContent = `${badge.emoji} ${badge.label}`;
+            const score = document.createElement('span');
+            score.style.cssText = 'color:var(--muted);margin-left:auto;';
+            score.textContent = `${(badge.score || 0).toLocaleString()} EP`;
+            item.appendChild(score);
             grid.appendChild(item);
           });
-
           expanded.appendChild(grid);
           content.appendChild(expanded);
         }
       });
     }
 
-    /* Clear data */
-    $('clearDataBtn').addEventListener('click', () => {
-      $('clearConfirm').style.display = 'block';
+    document.querySelectorAll('.lb-tab').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.lb-tab').forEach((item) => item.classList.remove('active'));
+        button.classList.add('active');
+        activeTab = button.dataset.tab;
+        expandedId = null;
+        renderLeaderboard();
+      });
     });
+
+    $('clearDataBtn').addEventListener('click', () => { $('clearConfirm').style.display = 'block'; });
     $('clearYes').addEventListener('click', () => {
       RNGdle.clearAllData();
       $('clearConfirm').style.display = 'none';
       expandedId = null;
       renderLeaderboard();
     });
-    $('clearNo').addEventListener('click', () => {
-      $('clearConfirm').style.display = 'none';
-    });
+    $('clearNo').addEventListener('click', () => { $('clearConfirm').style.display = 'none'; });
 
     renderLeaderboard();
   })();

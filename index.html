@@ -3,89 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RNGdle — Roll for Numbers</title>
+  <title>RNGdle — One roll. One number.</title>
   <link rel="stylesheet" href="assets/rngdle-replica.css">
-  <style>
-    /* Page-specific overrides */
-    .digit-slot {
-      transition: border-color 0.3s ease, background 0.3s ease;
-    }
-    .digit-slot.rolling {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
-    }
-    .digit-slot.rolling .digit-inner {
-      animation: slotWiggle 0.18s ease-in-out infinite;
-    }
-    @keyframes slotWiggle {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    .digit-slot.settled {
-      border-color: var(--uncommon);
-    }
-    .digit-slot.settled .digit-inner {
-      color: var(--ink);
-      transition: color 0.3s ease;
-      animation: none;
-    }
-  </style>
 </head>
 <body>
-  <!-- Nav -->
   <nav class="site-nav">
-    <a href="index.html" class="brand">RNGdle</a>
-    <div class="nav-links">
-      <a href="about.html">About</a>
-      <a href="leaderboard.html">Leaderboard</a>
-      <a href="stats.html">Stats</a>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+    <div class="nav-left">
+      <a href="index.html" class="brand" aria-label="RNGdle home">RNGdle</a>
+      <a href="about.html" class="nav-icon-link" title="About" aria-label="About">?</a>
+      <a href="https://discord.gg/yfMCSV6E6R" class="nav-icon-link nav-discord" title="Discord" aria-label="Discord" target="_blank" rel="noreferrer"></a>
+      <a href="leaderboard.html" class="nav-text-link nav-leaderboard" title="Leaderboard"><span class="link-label">Leaderboard</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-option="light" title="Light mode" aria-label="Light mode">☼</button>
+        <button type="button" class="theme-option" data-theme-option="auto" title="Auto mode" aria-label="Auto mode">◌</button>
+        <button type="button" class="theme-option" data-theme-option="dark" title="Dark mode" aria-label="Dark mode">☾</button>
+      </div>
+      <button type="button" class="sign-in-button" title="Sign in is not available in the local replica">Sign in</button>
     </div>
   </nav>
 
-  <!-- Error banner (hidden by default) -->
   <div id="errorBanner" class="error-banner" style="display:none"></div>
 
-  <!-- Local Best -->
-  <div id="localBestCard" class="local-best-card" style="display:none">
-    <span class="lb-label">🏆 Today's Best</span>
-    <div id="localBestContent"></div>
-  </div>
+  <main id="homeMain" class="home-main">
+    <section id="homeIntro" class="home-intro" aria-label="Daily roll">
+      <div class="artifact-container">
+        <div id="numberArtifact" class="number-artifact" aria-live="polite" aria-label="Your number">
+          <div class="digit-slot placeholder" data-slot="0"><span class="digit-inner">?</span></div>
+          <div class="digit-slot placeholder" data-slot="1"><span class="digit-inner">?</span></div>
+          <div class="digit-slot placeholder" data-slot="2"><span class="digit-inner">?</span></div>
+          <div class="digit-slot placeholder" data-slot="3"><span class="digit-inner">?</span></div>
+          <div class="digit-slot placeholder" data-slot="4"><span class="digit-inner">?</span></div>
+          <div class="digit-slot placeholder" data-slot="5"><span class="digit-inner">?</span></div>
+        </div>
+      </div>
+      <p class="tagline">One roll per day. One number. What will yours be?</p>
+      <div class="roll-button-wrap">
+        <button id="rollButton" class="roll-button">Generate</button>
+      </div>
+      <p class="signup-note"><a href="#" aria-label="Sign up">Sign up</a> before rolling to save your roll and climb the leaderboard</p>
 
-  <!-- Number Artifact -->
-  <div class="artifact-container">
-    <div id="numberArtifact" class="number-artifact">
-      <div class="digit-slot placeholder" data-slot="0"><span class="digit-inner">?</span></div>
-      <div class="digit-slot placeholder" data-slot="1"><span class="digit-inner">?</span></div>
-      <div class="digit-slot placeholder" data-slot="2"><span class="digit-inner">?</span></div>
-      <div class="digit-slot placeholder" data-slot="3"><span class="digit-inner">?</span></div>
-      <div class="digit-slot placeholder" data-slot="4"><span class="digit-inner">?</span></div>
-      <div class="digit-slot placeholder" data-slot="5"><span class="digit-inner">?</span></div>
-    </div>
-  </div>
+      <div id="localBestCard" class="local-best-card" style="display:none" aria-label="Today's best roll">
+        <span class="lb-label">Today’s best roll</span>
+        <div id="localBestContent"></div>
+      </div>
+    </section>
 
-  <!-- ROLL Button -->
-  <div class="roll-button-wrap">
-    <button id="rollButton" class="roll-button">ROLL</button>
-  </div>
+    <section id="resultArea" class="result-area" style="display:none" aria-live="polite">
+      <div class="result-header">
+        <span class="ep-display" id="epDisplay">0 EP</span>
+        <div class="result-rarity-row">
+          <span class="rarity-pill" id="rarityPill"></span>
+          <span class="percentile-text" id="percentileText"></span>
+        </div>
+      </div>
 
-  <!-- Result Area -->
-  <div id="resultArea" class="result-area" style="display:none">
-    <div class="result-header">
-      <span class="ep-display" id="epDisplay">0 EP</span>
-      <span class="rarity-pill" id="rarityPill"></span>
-      <span class="percentile-text" id="percentileText"></span>
-    </div>
+      <div class="breakdown-heading"><span>Badge Breakdown</span><small id="badgeCount"></small></div>
+      <div id="badgeBreakdown"></div>
 
-    <!-- Badge Breakdown -->
-    <div id="badgeBreakdown"></div>
-
-    <!-- Share -->
-    <div id="shareSection" class="share-section" style="display:none">
-      <button id="shareButton" class="share-button">📋 Share</button>
-    </div>
-    <div id="shareStatus" class="share-status"></div>
-  </div>
+      <div id="shareSection" class="share-section" style="display:none">
+        <button id="retryButton" class="retry-button">Generate again</button>
+        <button id="shareButton" class="share-button">Share result</button>
+      </div>
+      <div id="shareStatus" class="share-status"></div>
+    </section>
+  </main>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/rngdle-main.js"></script>
@@ -101,7 +84,7 @@
 
     /* ---------- Init ---------- */
     RNGdle.initTheme();
-    updateThemeToggle();
+    RNGdle.bindThemeControls();
 
     const api = RNGdle.loadOfficialApi();
     if (!api) {
@@ -109,19 +92,6 @@
     }
 
     renderLocalBest();
-
-    /* ---------- Theme ---------- */
-    function updateThemeToggle() {
-      const theme = RNGdle.getTheme();
-      $('themeToggle').textContent = theme === 'dark' ? '🌙' : theme === 'light' ? '☀️' : '🌓';
-    }
-
-    $('themeToggle').addEventListener('click', () => {
-      const current = RNGdle.getTheme();
-      const next = current === 'auto' ? 'dark' : current === 'dark' ? 'light' : 'auto';
-      RNGdle.setTheme(next);
-      updateThemeToggle();
-    });
 
     /* ---------- Helpers ---------- */
     function delay(ms) {
@@ -194,8 +164,13 @@
       pill.className = `rarity-pill ${badge.rarity}`;
       pill.textContent = RNGdle.RARITY_LABELS[badge.rarity];
 
+      const score = document.createElement('span');
+      score.className = 'badge-score';
+      score.textContent = `+${badge.score.toLocaleString()} EP`;
+
       head.appendChild(title);
       head.appendChild(pill);
+      head.appendChild(score);
 
       const desc = document.createElement('div');
       desc.className = 'badge-card-desc';
@@ -203,11 +178,18 @@
 
       const meta = document.createElement('div');
       meta.className = 'badge-card-meta';
-      const epSpan = document.createElement('span');
-      epSpan.textContent = `${badge.score.toLocaleString()} EP`;
+      const digits = document.createElement('div');
+      digits.className = 'badge-digits';
+      const digitText = String(currentResult?.number ?? '').padStart(6, '0');
+      [...digitText].forEach((digit) => {
+        const digitEl = document.createElement('span');
+        digitEl.className = `badge-digit${badge.isScoring ? ' is-active' : ''}`;
+        digitEl.textContent = digit;
+        digits.appendChild(digitEl);
+      });
       const scoringSpan = document.createElement('span');
-      scoringSpan.textContent = badge.isScoring ? 'scoring' : 'family shadowed';
-      meta.appendChild(epSpan);
+      scoringSpan.textContent = badge.isScoring ? 'earned' : 'family shadowed';
+      meta.appendChild(digits);
       meta.appendChild(scoringSpan);
 
       card.appendChild(head);
@@ -219,6 +201,8 @@
     async function animateBadges(grouped) {
       const container = $('badgeBreakdown');
       container.innerHTML = '';
+      const totalBadges = grouped.reduce((sum, group) => sum + group.badges.length, 0);
+      $('badgeCount').textContent = `${totalBadges} badges earned`;
 
       let epSubtotal = 0;
       const epEl = $('epDisplay');
@@ -321,6 +305,7 @@
       $('rarityPill').className = 'rarity-pill';
       $('rarityPill').textContent = '';
       $('percentileText').textContent = '';
+      $('badgeCount').textContent = '';
       $('epDisplay').textContent = '0 EP';
 
       slots.forEach((slot) => {
@@ -335,6 +320,8 @@
       if (!api) { showError(RNGdle.getApiLoadError()); return; }
       isAnimating = true;
       $('rollButton').disabled = true;
+      $('rollButton').textContent = 'Generating';
+      $('homeMain').classList.add('has-roll');
       resetUI();
 
       const number = RNGdle.rollRandomNumber();
@@ -354,7 +341,9 @@
       await delay(600);
 
       // Phase 2: reveal digits sequentially (~0.3s each)
+      $('numberArtifact').classList.add('is-rolling');
       await animateDigits(digits);
+      $('numberArtifact').classList.add('has-result');
       await delay(300);
 
       // Phase 3: compute result — but keep the suspense, don't reveal rarity yet
@@ -362,6 +351,7 @@
       if (!currentResult) {
         isAnimating = false;
         $('rollButton').disabled = false;
+        $('rollButton').textContent = 'Generate';
         return;
       }
 
@@ -379,7 +369,7 @@
       await animateBadges(grouped);
 
       // Phase 5: THE BIG REVEAL — rarity and percentile after all badges
-      $('numberArtifact').className = `number-artifact rarity-${currentResult.cardRarity}`;
+      $('numberArtifact').className = `number-artifact has-result rarity-${currentResult.cardRarity}`;
 
       // EP final count-up
       gsap.to({ val: 0 }, {
@@ -420,6 +410,7 @@
       renderLocalBest();
 
       $('rollButton').disabled = false;
+      $('rollButton').textContent = 'Generate again';
       isAnimating = false;
     }
 
@@ -428,38 +419,62 @@
       const card = $('localBestCard');
       const content = $('localBestContent');
       const best = RNGdle.getTopN('today', 1)[0] || null;
-      if (best) {
-        card.style.display = 'block';
-        content.textContent = '';
+      const showcase = best || {
+        number: 2,
+        totalScore: 119610065,
+        cardRarity: 'mythic',
+        badges: [
+          { emoji: '2️⃣', label: 'Two', isScoring: true },
+          { emoji: '❗', label: 'Factorial', isScoring: true },
+          { emoji: '☝️', label: 'Single Digit', isScoring: true },
+          { emoji: '💾', label: 'Power of Two', isScoring: true },
+          { emoji: '🐚', label: 'Fibonacci Number', isScoring: true },
+          { emoji: '🧮', label: 'Pronic Number', isScoring: true },
+          { emoji: '🪞', label: 'Palindrome', isScoring: true }
+        ],
+        showcase: true
+      };
 
-        const numDiv = document.createElement('div');
-        numDiv.className = `lb-number ${best.cardRarity}`;
-        numDiv.textContent = best.number.toLocaleString();
-        content.appendChild(numDiv);
+      card.style.display = 'block';
+      content.textContent = '';
 
-        const epDiv = document.createElement('div');
-        epDiv.className = 'lb-ep';
-        epDiv.appendChild(document.createTextNode(`${best.totalScore.toLocaleString()} EP · `));
-        const raritySpan = document.createElement('span');
-        raritySpan.className = best.cardRarity;
-        raritySpan.textContent = RNGdle.titleCase(best.cardRarity);
-        epDiv.appendChild(raritySpan);
-        content.appendChild(epDiv);
+      const numDiv = document.createElement('div');
+      numDiv.className = `lb-number ${showcase.cardRarity}`;
+      numDiv.textContent = showcase.number.toLocaleString();
+      content.appendChild(numDiv);
 
-        const topBadges = best.badges
-          .filter((b) => b.isScoring)
-          .slice(0, 3)
-          .map((b) => `${b.emoji} ${b.label}`)
-          .join(' · ');
-        if (topBadges) {
-          const badgesDiv = document.createElement('div');
-          badgesDiv.style.cssText = 'font-size:0.82rem;color:var(--muted);margin-top:6px';
-          badgesDiv.textContent = topBadges;
-          content.appendChild(badgesDiv);
-        }
-      } else {
-        card.style.display = 'none';
+      const byline = document.createElement('div');
+      byline.className = 'daily-byline';
+      byline.textContent = showcase.showcase ? 'rolled by 3bokgtgb  ♡ 195' : 'rolled locally';
+      content.appendChild(byline);
+
+      const badgesDiv = document.createElement('div');
+      badgesDiv.className = 'daily-badges';
+      const badgeList = (showcase.badges || []).filter((b) => b.isScoring !== false);
+      badgeList.slice(0, 7).forEach((badge) => {
+        const chip = document.createElement('span');
+        chip.className = 'daily-badge-chip';
+        chip.textContent = `${badge.emoji} ${badge.label}`;
+        badgesDiv.appendChild(chip);
+      });
+      const remaining = showcase.showcase ? 9 : Math.max(0, badgeList.length - 7);
+      if (remaining) {
+        const more = document.createElement('span');
+        more.className = 'daily-badge-chip';
+        more.textContent = `+${remaining} more`;
+        badgesDiv.appendChild(more);
       }
+      content.appendChild(badgesDiv);
+
+      const epDiv = document.createElement('div');
+      epDiv.className = 'lb-ep';
+      epDiv.textContent = `${showcase.totalScore.toLocaleString()} EP`;
+      content.appendChild(epDiv);
+
+      const meta = document.createElement('div');
+      meta.className = 'daily-meta';
+      meta.textContent = showcase.showcase ? '68,156 rolls today' : `${RNGdle.getRollCount()} local rolls today`;
+      content.appendChild(meta);
     }
 
     /* ---------- Error ---------- */
@@ -485,6 +500,7 @@
 
     /* ---------- ROLL Button ---------- */
     $('rollButton').addEventListener('click', runAnimation);
+    $('retryButton').addEventListener('click', runAnimation);
 
     /* ---------- Keyboard shortcut ---------- */
     document.addEventListener('keydown', (e) => {

@@ -8,73 +8,86 @@
 </head>
 <body>
   <nav class="site-nav">
-    <a href="index.html" class="brand">RNGdle</a>
-    <div class="nav-links">
-      <a href="about.html" class="active">About</a>
-      <a href="leaderboard.html">Leaderboard</a>
-      <a href="stats.html">Stats</a>
-      <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+    <div class="nav-left">
+      <a href="index.html" class="brand" aria-label="RNGdle home">RNGdle</a>
+      <a href="about.html" class="nav-icon-link active" title="About" aria-label="About">?</a>
+      <a href="https://discord.gg/yfMCSV6E6R" class="nav-icon-link nav-discord" title="Discord" aria-label="Discord" target="_blank" rel="noreferrer"></a>
+      <a href="leaderboard.html" class="nav-text-link nav-leaderboard" title="Leaderboard"><span class="link-label">Leaderboard</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-option="light" title="Light mode" aria-label="Light mode">☼</button>
+        <button type="button" class="theme-option" data-theme-option="auto" title="Auto mode" aria-label="Auto mode">◌</button>
+        <button type="button" class="theme-option" data-theme-option="dark" title="Dark mode" aria-label="Dark mode">☾</button>
+      </div>
+      <button type="button" class="sign-in-button" title="Sign in is not available in the local replica">Sign in</button>
     </div>
   </nav>
 
   <main class="about-content">
-    <h1 style="font-size:2rem; margin-bottom:24px;">About RNGdle</h1>
+    <h1>What is RNGdle?</h1>
 
     <section>
-      <h2>What is RNGdle?</h2>
-      <p>RNGdle is a number discovery game. Each day you get one roll — a random number from 0 to 999,999. Your number earns badges based on its mathematical properties: is it prime? A palindrome? A perfect square? Each badge has a rarity score, and the sum of your best badges determines your daily EP (Excellence Points).</p>
-      <p>Your card rarity is determined by how your total EP compares to all possible rolls. Top 1% EP? That's a Mythic card.</p>
+      <p>RNGdle is a daily random number game. Each day, you get one roll to generate a number from 0 to 1,000,000. Your number is analyzed for interesting patterns and properties, earning you badges and EP (entropy points).</p>
     </section>
 
     <section>
-      <h2>How It Works</h2>
-      <p>Every roll produces a 6-digit number (numbers under 100,000 are zero-padded to 6 digits). The system checks your number against 203 badge rules — each badge tests for a specific numeric property. Badges belong to families; within each family, only the highest-scoring matching badge counts toward your total EP.</p>
-      <p>Your total EP determines your card rarity using official percentile thresholds computed from all 1,000,000 possible rolls.</p>
+      <h2>How it works</h2>
+      <ol>
+        <li><strong>Roll:</strong> press the button to generate your daily number.</li>
+        <li><strong>Discover:</strong> see which badges your number earns.</li>
+        <li><strong>Collect:</strong> build your badge collection over time.</li>
+        <li><strong>Share:</strong> show off your roll to friends.</li>
+      </ol>
     </section>
 
     <section>
-      <h2>Number Rarity</h2>
-      <p>Every 6-digit number has an associated score based on which badges it matches. The distribution is heavily skewed — most numbers score a modest amount of EP, while a tiny fraction achieve astronomical scores. The top-scoring numbers combine multiple rare properties.</p>
-    </section>
-
-    <section>
-      <h2>Badge Rarity</h2>
-      <p>Each badge has a rarity based on how many numbers in the valid range earn it:</p>
-      <ul style="line-height:1.8;">
-        <li><strong class="common">Common</strong> — score &lt; 1,000</li>
-        <li><strong class="uncommon">Uncommon</strong> — score &lt; 10,000</li>
-        <li><strong class="rare">Rare</strong> — score &lt; 100,000</li>
-        <li><strong class="epic">Epic</strong> — score &lt; 1,000,000</li>
-        <li><strong class="anomaly">Anomaly</strong> — score &lt; 10,000,000</li>
-        <li><strong class="mythic">Mythic</strong> — score ≥ 10,000,000</li>
-      </ul>
+      <h2>Rarity</h2>
+      <div class="rarity-columns">
+        <div>
+          <h3>Number rarity</h3>
+          <p>Your overall rarity is based on total EP compared to every possible roll:</p>
+          <dl class="rarity-list">
+            <div><dt class="trash">Trash</dt><dd>Bottom 1%</dd></div>
+            <div><dt class="common">Common</dt><dd>Bottom 50%</dd></div>
+            <div><dt class="uncommon">Uncommon</dt><dd>Top 50–25%</dd></div>
+            <div><dt class="rare">Rare</dt><dd>Top 25–10%</dd></div>
+            <div><dt class="epic">Epic</dt><dd>Top 10–5%</dd></div>
+            <div><dt class="anomaly">Anomaly</dt><dd>Top 5–1%</dd></div>
+            <div><dt class="mythic">Mythic</dt><dd>Top 1%</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>Badge rarity</h3>
+          <p>Rarer badges are worth more EP. Rarity is determined by how likely a badge is to appear:</p>
+          <dl class="rarity-list">
+            <div><dt class="common">Common</dt><dd>&gt;10% of rolls</dd></div>
+            <div><dt class="uncommon">Uncommon</dt><dd>1–10%</dd></div>
+            <div><dt class="rare">Rare</dt><dd>0.1–1%</dd></div>
+            <div><dt class="epic">Epic</dt><dd>0.01–0.1%</dd></div>
+            <div><dt class="anomaly">Anomaly</dt><dd>0.001–0.01%</dd></div>
+            <div><dt class="mythic">Mythic</dt><dd>&lt;0.001%</dd></div>
+          </dl>
+        </div>
+      </div>
     </section>
 
     <section>
       <h2>Badges</h2>
-      <p>There are 203 official badges covering number properties like primality, palindromes, digit patterns, sequences, mathematical constants, and more. Some badges are "exact" — matching exactly one number in the entire range. Others are common, matching hundreds of thousands of numbers.</p>
+      <p>There are 203 unique badges to collect. They recognize patterns like palindromes, prime numbers, repeating digits, meme numbers, mathematical sequences and more. Some are common; others are extraordinarily rare.</p>
     </section>
 
     <section>
-      <h2>This Replica</h2>
-      <p>This is a static replica of <a href="https://www.rngdle.com" target="_blank" rel="noreferrer">rngdle.com</a> built for local use. It uses the official RNGdle badge rules and scoring system. All calculations happen in your browser. Unlike the live site, this replica allows unlimited re-rolls and stores your results locally — no account needed.</p>
+      <h2>Local replica</h2>
+      <p>This local build keeps the official badge rules and scoring model in your browser. It allows unlimited practice rolls and stores your results locally; no account is required.</p>
+      <p><a href="index.html">Go to home</a> or inspect the <a href="stats.html">full stats</a> generated from all one million valid rolls.</p>
     </section>
   </main>
 
   <script src="assets/rngdle-replica.js"></script>
   <script>
     RNGdle.initTheme();
-    const $ = (id) => document.getElementById(id);
-    function updateToggle() {
-      const t = RNGdle.getTheme();
-      $('themeToggle').textContent = t === 'dark' ? '🌙' : t === 'light' ? '☀️' : '🌓';
-    }
-    updateToggle();
-    $('themeToggle').addEventListener('click', () => {
-      const cur = RNGdle.getTheme();
-      RNGdle.setTheme(cur === 'auto' ? 'dark' : cur === 'light' ? 'auto' : 'light');
-      updateToggle();
-    });
+    RNGdle.bindThemeControls();
   </script>
 </body>
 </html>

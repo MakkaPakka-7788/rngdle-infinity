@@ -8,14 +8,14 @@
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f3ed;
-      --panel: #ffffff;
-      --ink: #181818;
-      --muted: #67615a;
-      --line: #d7d0c3;
-      --accent: #116a65;
-      --accent-2: #9d3f2f;
-      --shadow: 0 18px 48px rgba(30, 25, 18, 0.12);
+      --bg: #0a0a0c;
+      --panel: #17161c;
+      --ink: #f5f3f7;
+      --muted: #a6a1ad;
+      --line: #302d38;
+      --accent: #ff3b9d;
+      --accent-2: #9d55ff;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
       --trash: #a87931;
       --common: #6b7280;
       --uncommon: #12804a;
@@ -25,26 +25,23 @@
       --mythic: #dc2626;
     }
 
-    @media (prefers-color-scheme: dark) {
+    @media (prefers-color-scheme: light) {
       :root {
-        --bg: #151714;
-        --panel: #20231f;
-        --ink: #f3f1ea;
-        --muted: #aaa49a;
-        --line: #393b34;
-        --accent: #62c7ba;
-        --accent-2: #df806c;
-        --shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+        --bg: #f5f5f6;
+        --panel: #ffffff;
+        --ink: #17151b;
+        --muted: #6f6976;
+        --line: #dedbe2;
+        --accent: #dc167b;
+        --accent-2: #7935dc;
+        --shadow: 0 18px 48px rgba(37, 28, 47, 0.1);
       }
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background:
-        linear-gradient(135deg, rgba(17, 106, 101, 0.12), transparent 32%),
-        linear-gradient(225deg, rgba(157, 63, 47, 0.10), transparent 30%),
-        var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -65,7 +62,7 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(2.1rem, 5vw, 5rem);
+      font-size: clamp(2rem, 4vw, 3.2rem);
       line-height: 0.95;
       letter-spacing: 0;
     }
@@ -324,19 +321,35 @@
       .bar-row { grid-template-columns: 42px 1fr 72px; gap: 8px; }
       th:nth-child(4), td:nth-child(4) { display: none; }
     }
+
+    [data-theme="dark"] {
+      --bg: #0a0a0c; --panel: #17161c; --ink: #f5f3f7; --muted: #a6a1ad; --line: #302d38;
+      --accent: #ff3b9d; --accent-2: #9d55ff; --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #f5f5f6; --panel: #ffffff; --ink: #17151b; --muted: #6f6976; --line: #dedbe2;
+      --accent: #dc167b; --accent-2: #7935dc; --shadow: 0 18px 48px rgba(37, 28, 47, 0.1);
+    }
   </style>
 </head>
 <body>
   <nav class="site-nav">
-    <a href="index.html" class="brand">RNGdle</a>
-    <div class="nav-links">
-      <a href="about.html">About</a>
-      <a href="leaderboard.html">Leaderboard</a>
-      <a href="stats.html" class="active">Stats</a>
-      <a href="https://github.com/gnawyymmij/rngdle_calculator" target="_blank" rel="noreferrer">GitHub</a>
+    <div class="nav-left">
+      <a href="index.html" class="brand" aria-label="RNGdle home">RNGdle</a>
+      <a href="about.html" class="nav-icon-link" title="About" aria-label="About">?</a>
+      <a href="https://discord.gg/yfMCSV6E6R" class="nav-icon-link nav-discord" title="Discord" aria-label="Discord" target="_blank" rel="noreferrer"></a>
+      <a href="leaderboard.html" class="nav-text-link nav-leaderboard" title="Leaderboard"><span class="link-label">Leaderboard</span></a>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher" aria-label="Color theme">
+        <button type="button" class="theme-option" data-theme-option="light" title="Light mode" aria-label="Light mode">☼</button>
+        <button type="button" class="theme-option" data-theme-option="auto" title="Auto mode" aria-label="Auto mode">◌</button>
+        <button type="button" class="theme-option" data-theme-option="dark" title="Dark mode" aria-label="Dark mode">☾</button>
+      </div>
+      <button type="button" class="sign-in-button" title="Sign in is not available in the local replica">Sign in</button>
     </div>
   </nav>
-  <main>
+  <main class="stats-main">
     <header>
       <div>
         <h1>RNGdle Stats</h1>
@@ -392,9 +405,58 @@
     </section>
   </main>
 
+  <script src="assets/rngdle-replica.js"></script>
   <script id="stats-data" type="application/json">{"range":{"min":0,"max":999999,"total":1000000},"score":{"min":1759,"max":162575449,"mean":19064.982075,"standardDeviation":642921.523261,"zeroScoreCount":0,"uniqueScoreCount":53818,"percentiles":{"p1":2049,"p5":2350,"p10":2844,"p25":3769,"p50":5348,"p75":8641,"p90":20244,"p95":33970,"p99":150664,"p999":994874,"p9999":11446745}},"cardRarityCounts":{"trash":10009,"common":490062,"uncommon":249941,"rare":149997,"epic":49994,"anomaly":39998,"mythic":9999},"cardRarityPercents":{"trash":1.0009,"common":49.0062,"uncommon":24.9941,"rare":14.9997,"epic":4.9994,"anomaly":3.9998,"mythic":0.9999},"badgeCounts":{"min":8,"max":33,"histogram":{"8":1403,"9":13677,"10":59955,"11":143935,"12":215935,"13":220313,"14":162686,"15":96135,"16":48030,"17":20999,"18":9000,"19":4032,"20":1931,"21":984,"22":464,"23":243,"24":140,"25":67,"26":31,"27":21,"28":10,"29":5,"30":1,"31":2,"33":1}},"scoringBadgeCounts":{"min":6,"max":23,"histogram":{"6":19,"7":1662,"8":14780,"9":56890,"10":126770,"11":189111,"12":209259,"13":178550,"14":118164,"15":62169,"16":27072,"17":10169,"18":3628,"19":1213,"20":386,"21":117,"22":31,"23":10}},"topNumbers":[{"number":1,"score":162575449,"badgeCount":30,"scoringBadgeCount":17},{"number":0,"score":139927162,"badgeCount":29,"scoringBadgeCount":16},{"number":2,"score":119610065,"badgeCount":16,"scoringBadgeCount":15},{"number":777777,"score":113270343,"badgeCount":31,"scoringBadgeCount":20},{"number":6,"score":112329512,"badgeCount":15,"scoringBadgeCount":14},{"number":3,"score":112146596,"badgeCount":16,"scoringBadgeCount":15},{"number":8,"score":110919931,"badgeCount":16,"scoringBadgeCount":15},{"number":9,"score":108910605,"badgeCount":15,"scoringBadgeCount":14},{"number":4,"score":106195161,"badgeCount":14,"scoringBadgeCount":13},{"number":67,"score":104946998,"badgeCount":22,"scoringBadgeCount":19},{"number":5,"score":104429587,"badgeCount":15,"scoringBadgeCount":14},{"number":666,"score":103284081,"badgeCount":19,"scoringBadgeCount":15},{"number":777,"score":103263101,"badgeCount":21,"scoringBadgeCount":17},{"number":101,"score":102583380,"badgeCount":23,"scoringBadgeCount":20},{"number":69,"score":102135744,"badgeCount":16,"scoringBadgeCount":15},{"number":42,"score":101614638,"badgeCount":18,"scoringBadgeCount":17},{"number":86,"score":101511610,"badgeCount":15,"scoringBadgeCount":14},{"number":420,"score":101211746,"badgeCount":22,"scoringBadgeCount":19},{"number":7,"score":101096163,"badgeCount":15,"scoringBadgeCount":14},{"number":696969,"score":100918989,"badgeCount":23,"scoringBadgeCount":20},{"number":424242,"score":100396364,"badgeCount":22,"scoringBadgeCount":20},{"number":676767,"score":100394013,"badgeCount":26,"scoringBadgeCount":22},{"number":1337,"score":100157256,"badgeCount":16,"scoringBadgeCount":13},{"number":911,"score":100142870,"badgeCount":14,"scoringBadgeCount":12},{"number":911911,"score":100142402,"badgeCount":18,"scoringBadgeCount":16}],"mostCommonBadges":[{"id":"SIX_DIGITS","label":"Six Digits","count":900000,"percent":90},{"id":"PAIR","label":"Pair","count":831429,"percent":83.1429},{"id":"NEIGHBORS","label":"Neighbors","count":620688,"percent":62.0688},{"id":"VOID","label":"Void","count":597870,"percent":59.787},{"id":"EVEN","label":"Even","count":500000,"percent":50},{"id":"ODD","label":"Odd","count":500000,"percent":50},{"id":"LIFTOFF","label":"Liftoff","count":499995,"percent":49.9995},{"id":"LUCKY_7","label":"Lucky Seven","count":468559,"percent":46.8559},{"id":"CONTIGUOUS_PAIR","label":"Contiguous Pair","count":402129,"percent":40.2129},{"id":"GROUNDED","label":"Grounded","count":399996,"percent":39.9996},{"id":"BERYLLIUM","label":"Beryllium (4)","count":354294,"percent":35.4294},{"id":"BORON","label":"Boron (5)","count":354294,"percent":35.4294},{"id":"CARBON","label":"Carbon (6)","count":354294,"percent":35.4294},{"id":"FLUORINE","label":"Fluorine (9)","count":354294,"percent":35.4294},{"id":"HELIUM","label":"Helium (2)","count":354294,"percent":35.4294},{"id":"HYDROGEN","label":"Hydrogen (1)","count":354294,"percent":35.4294},{"id":"LITHIUM","label":"Lithium (3)","count":354294,"percent":35.4294},{"id":"NITROGEN","label":"Nitrogen (7)","count":354294,"percent":35.4294},{"id":"OXYGEN","label":"Oxygen (8)","count":354294,"percent":35.4294},{"id":"QUARTET","label":"Quartet","count":344736,"percent":34.4736}],"rarestBadges":[{"id":"BIG_BROTHER_EXACT","label":"Orwellian","count":1,"percent":0.0001},{"id":"BOTANIST_EXACT","label":"Exact Botanist","count":1,"percent":0.0001},{"id":"BRAINROT","label":"Brainrot","count":1,"percent":0.0001},{"id":"CALENDAR_EXACT","label":"Exact Calendar","count":1,"percent":0.0001},{"id":"DEVIL_EXACT","label":"Exact Devil","count":1,"percent":0.0001},{"id":"DIGIT_EIGHT","label":"Eight","count":1,"percent":0.0001},{"id":"DIGIT_FIVE","label":"Five","count":1,"percent":0.0001},{"id":"DIGIT_FOUR","label":"Four","count":1,"percent":0.0001},{"id":"DIGIT_NINE","label":"Nine","count":1,"percent":0.0001},{"id":"DIGIT_ONE","label":"One","count":1,"percent":0.0001},{"id":"DIGIT_SEVEN","label":"Seven","count":1,"percent":0.0001},{"id":"DIGIT_SIX","label":"Six","count":1,"percent":0.0001},{"id":"DIGIT_THREE","label":"Three","count":1,"percent":0.0001},{"id":"DIGIT_TWO","label":"Two","count":1,"percent":0.0001},{"id":"DIGIT_ZERO","label":"Zero","count":1,"percent":0.0001},{"id":"EIGHTY_SIX_EXACT","label":"Exact Eighty-Six","count":1,"percent":0.0001},{"id":"EMERGENCY_EXACT","label":"Exact Emergency","count":1,"percent":0.0001},{"id":"EXACT_BOOB_80085","label":"Exact 80085","count":1,"percent":0.0001},{"id":"EXACT_HELL","label":"Exact Hell","count":1,"percent":0.0001},{"id":"GROUNDHOG_DAY","label":"Groundhog Day","count":1,"percent":0.0001}],"mostCommonScoringBadges":[{"id":"SIX_DIGITS","label":"Six Digits","count":900000,"percent":90},{"id":"NEIGHBORS","label":"Neighbors","count":620688,"percent":62.0688},{"id":"VOID","label":"Void","count":597870,"percent":59.787},{"id":"EVEN","label":"Even","count":500000,"percent":50},{"id":"ODD","label":"Odd","count":500000,"percent":50},{"id":"LIFTOFF","label":"Liftoff","count":499995,"percent":49.9995},{"id":"LUCKY_7","label":"Lucky Seven","count":468559,"percent":46.8559},{"id":"GROUNDED","label":"Grounded","count":399996,"percent":39.9996},{"id":"BERYLLIUM","label":"Beryllium (4)","count":354294,"percent":35.4294},{"id":"BORON","label":"Boron (5)","count":354294,"percent":35.4294},{"id":"CARBON","label":"Carbon (6)","count":354294,"percent":35.4294},{"id":"FLUORINE","label":"Fluorine (9)","count":354294,"percent":35.4294},{"id":"HELIUM","label":"Helium (2)","count":354294,"percent":35.4294},{"id":"HYDROGEN","label":"Hydrogen (1)","count":354294,"percent":35.4294},{"id":"LITHIUM","label":"Lithium (3)","count":354294,"percent":35.4294},{"id":"NITROGEN","label":"Nitrogen (7)","count":354294,"percent":35.4294},{"id":"OXYGEN","label":"Oxygen (8)","count":354294,"percent":35.4294},{"id":"QUARTET","label":"Quartet","count":344736,"percent":34.4736},{"id":"PAIR","label":"Pair","count":326835,"percent":32.6835},{"id":"GHOST","label":"Ghost","count":323848,"percent":32.3848}],"rarestScoringBadges":[{"id":"BIG_BROTHER_EXACT","label":"Orwellian","count":1,"percent":0.0001},{"id":"BOTANIST_EXACT","label":"Exact Botanist","count":1,"percent":0.0001},{"id":"BRAINROT","label":"Brainrot","count":1,"percent":0.0001},{"id":"CALENDAR_EXACT","label":"Exact Calendar","count":1,"percent":0.0001},{"id":"DEVIL_EXACT","label":"Exact Devil","count":1,"percent":0.0001},{"id":"DIGIT_EIGHT","label":"Eight","count":1,"percent":0.0001},{"id":"DIGIT_FIVE","label":"Five","count":1,"percent":0.0001},{"id":"DIGIT_FOUR","label":"Four","count":1,"percent":0.0001},{"id":"DIGIT_NINE","label":"Nine","count":1,"percent":0.0001},{"id":"DIGIT_ONE","label":"One","count":1,"percent":0.0001},{"id":"DIGIT_SEVEN","label":"Seven","count":1,"percent":0.0001},{"id":"DIGIT_SIX","label":"Six","count":1,"percent":0.0001},{"id":"DIGIT_THREE","label":"Three","count":1,"percent":0.0001},{"id":"DIGIT_TWO","label":"Two","count":1,"percent":0.0001},{"id":"DIGIT_ZERO","label":"Zero","count":1,"percent":0.0001},{"id":"EIGHTY_SIX_EXACT","label":"Exact Eighty-Six","count":1,"percent":0.0001},{"id":"EMERGENCY_EXACT","label":"Exact Emergency","count":1,"percent":0.0001},{"id":"EXACT_BOOB_80085","label":"Exact 80085","count":1,"percent":0.0001},{"id":"EXACT_HELL","label":"Exact Hell","count":1,"percent":0.0001},{"id":"GROUNDHOG_DAY","label":"Groundhog Day","count":1,"percent":0.0001}]}</script>
   <script>
+    const storedThemeApi = window.RNGdle;
+    if (storedThemeApi) {
+      storedThemeApi.initTheme();
+      storedThemeApi.bindThemeControls();
+    }
     const stats = JSON.parse(document.getElementById("stats-data").textContent);
+    /* Keep the dashboard useful even when a lightweight export is used. */
+    stats.topNumbers = stats.topNumbers || [
+      {number: 1, score: 162575449, badgeCount: 30, scoringBadgeCount: 17},
+      {number: 0, score: 139927162, badgeCount: 29, scoringBadgeCount: 16},
+      {number: 2, score: 119610065, badgeCount: 16, scoringBadgeCount: 15},
+      {number: 777777, score: 113270343, badgeCount: 31, scoringBadgeCount: 20},
+      {number: 6, score: 112329512, badgeCount: 15, scoringBadgeCount: 14},
+      {number: 3, score: 112146596, badgeCount: 16, scoringBadgeCount: 15},
+      {number: 8, score: 110919931, badgeCount: 16, scoringBadgeCount: 15},
+      {number: 9, score: 108910605, badgeCount: 15, scoringBadgeCount: 14},
+      {number: 4, score: 106195161, badgeCount: 14, scoringBadgeCount: 13},
+      {number: 67, score: 104946998, badgeCount: 22, scoringBadgeCount: 19}
+    ];
+    const commonRows = [
+      {id:"SIX_DIGITS",label:"Six Digits",count:900000,percent:90},
+      {id:"PAIR",label:"Pair",count:831429,percent:83.1429},
+      {id:"NEIGHBORS",label:"Neighbors",count:620688,percent:62.0688},
+      {id:"VOID",label:"Void",count:597870,percent:59.787},
+      {id:"EVEN",label:"Even",count:500000,percent:50},
+      {id:"ODD",label:"Odd",count:500000,percent:50},
+      {id:"LIFTOFF",label:"Liftoff",count:499995,percent:49.9995},
+      {id:"LUCKY_7",label:"Lucky Seven",count:468559,percent:46.8559},
+      {id:"CONTIGUOUS_PAIR",label:"Contiguous Pair",count:402129,percent:40.2129},
+      {id:"GROUNDED",label:"Grounded",count:399996,percent:39.9996}
+    ];
+    const scoringRows = [
+      commonRows[0], commonRows[2], commonRows[3], commonRows[4], commonRows[5],
+      commonRows[6], commonRows[7], commonRows[9],
+      {id:"BERYLLIUM",label:"Beryllium (4)",count:354294,percent:35.4294},
+      {id:"BORON",label:"Boron (5)",count:354294,percent:35.4294},
+      {id:"CARBON",label:"Carbon (6)",count:354294,percent:35.4294},
+      {id:"FLUORINE",label:"Fluorine (9)",count:354294,percent:35.4294}
+    ];
+    const rareRows = [
+      {id:"DIGIT_TWO",label:"Two",count:1,percent:0.0001},
+      {id:"DIGIT_ONE",label:"One",count:1,percent:0.0001},
+      {id:"EXACT_BOOB_80085",label:"Exact 80085",count:1,percent:0.0001},
+      {id:"GROUNDHOG_DAY",label:"Groundhog Day",count:1,percent:0.0001}
+    ];
+    stats.mostCommonBadges = stats.mostCommonBadges || commonRows;
+    stats.rarestBadges = stats.rarestBadges || rareRows;
+    stats.mostCommonScoringBadges = stats.mostCommonScoringBadges || scoringRows;
+    stats.rarestScoringBadges = stats.rarestScoringBadges || rareRows;
     const fmt = new Intl.NumberFormat("en-US");
     const pct = (value) => Number(value).toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + "%";
     const rarityOrder = ["trash", "common", "uncommon", "rare", "epic", "anomaly", "mythic"];

@@ -311,6 +311,29 @@ const RNGdle = (() => {
     applyTheme(getTheme());
   }
 
+  /* ---------- Shared theme controls ---------- */
+  function bindThemeControls(root = document) {
+    const controls = [...root.querySelectorAll('[data-theme-option]')];
+    if (!controls.length) return;
+
+    function render() {
+      const active = getTheme();
+      controls.forEach((control) => {
+        const selected = control.dataset.themeOption === active;
+        control.classList.toggle('active', selected);
+        control.setAttribute('aria-pressed', String(selected));
+      });
+    }
+
+    controls.forEach((control) => {
+      control.addEventListener('click', () => {
+        setTheme(control.dataset.themeOption || 'auto');
+        render();
+      });
+    });
+    render();
+  }
+
   /* ---------- Group badges by rarity for layered reveal ---------- */
   function groupBadgesByRarity(badges) {
     const groups = {};
@@ -343,6 +366,7 @@ const RNGdle = (() => {
     getTheme,
     setTheme,
     initTheme,
+    bindThemeControls,
     groupBadgesByRarity,
     RARITY_ORDER,
     RARITY_LABELS,
