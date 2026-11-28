@@ -80,7 +80,6 @@ const RNGdle = (() => {
 
   /* ---------- LocalLeaderboardStore ---------- */
   const STORAGE_KEY = 'rngdle_rolls';
-  const MAX_RECORDS = 1000;
 
   function _isStorageAvailable() {
     try { localStorage.setItem('__rngdle_test__', '1'); localStorage.removeItem('__rngdle_test__'); return true; }
@@ -104,8 +103,7 @@ const RNGdle = (() => {
   function _writeAll(records) {
     if (!_isStorageAvailable()) return;
     try {
-      const trimmed = records.slice(-MAX_RECORDS);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     } catch (e) { /* quota exceeded — silently drop */ }
   }
 
